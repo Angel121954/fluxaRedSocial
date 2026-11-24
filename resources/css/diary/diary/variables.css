@@ -8,3 +8,12 @@
     --diary-card-bg:       #f3f0fd;
     --diary-card-border:   rgba(124, 110, 224, 0.14);
 }
+
+.dark {
+    --diary-violet-dark:   #b7aef5;
+    --diary-violet-light:  rgba(124, 110, 224, 0.20);
+    --diary-violet-dim:    rgba(124, 110, 224, 0.16);
+    --diary-violet-ring:   rgba(124, 110, 224, 0.34);
+    --diary-card-bg:       rgba(124, 110, 224, 0.14);
+    --diary-card-border:   rgba(124, 110, 224, 0.30);
+}
