@@ -21,7 +21,10 @@ class DiaryService
 {
     public function getActiveDiary(): ?Diary
     {
-        return Diary::active()->withCount('responses')->first();
+        return Diary::active()
+            ->where('created_at', '>=', now()->subHours(24))
+            ->withCount('responses')
+            ->first();
     }
 
     public function getResponses(int $diaryId, ?User $viewer, string $sort = 'top'): LengthAwarePaginator
