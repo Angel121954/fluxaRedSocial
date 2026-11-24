@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Builder;
 
 class Diary extends Model
 {
@@ -40,7 +40,7 @@ class Diary extends Model
 
     public function getClosesAtAttribute()
     {
-        return $this->created_at->addHours(24);
+        return $this->created_at?->copy()->addHours(24);
     }
 
     public function getQuestionNumberAttribute(): int
