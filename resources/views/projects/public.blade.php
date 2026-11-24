@@ -85,7 +85,7 @@
             loading="eager" />
         @endif
 
-        <div class="pp-content">{{ $project->content }}</div>
+        <div class="pp-content"><x-mention-text :text="$project->content" /></div>
 
         <ul class="pp-stats" aria-label="Interacciones del proyecto">
             <li>

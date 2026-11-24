@@ -225,7 +225,7 @@
                     </div>
                 </div>
 
-                <p class="diary-response-card__text">{{ $response->content }}</p>
+                <p class="diary-response-card__text"><x-mention-text :text="$response->content" /></p>
 
                 <div class="diary-response-card__actions">
                     {{-- Like --}}

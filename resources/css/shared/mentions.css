@@ -1,0 +1,15 @@
+/* ═══════════════════════════════════════════════════════════
+   mentions.css — Enlaces @usuario en contenido generado
+═══════════════════════════════════════════════════════════ */
+
+.mention-link {
+    color: var(--accent-text);
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.mention-link:hover,
+.mention-link:focus-visible {
+    text-decoration: underline;
+}

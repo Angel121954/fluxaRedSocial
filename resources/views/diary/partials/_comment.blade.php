@@ -12,6 +12,6 @@
                 {{ $comment->created_at?->diffForHumans() ?? '' }}
             </time>
         </div>
-        <p class="diary-comment__text">{{ $comment->content }}</p>
+        <p class="diary-comment__text"><x-mention-text :text="$comment->content" /></p>
     </div>
 </div>

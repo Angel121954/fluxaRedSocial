@@ -104,7 +104,7 @@ $skillKeys = array_keys($skills);
     <h3 class="project-title">
         <a href="{{ route('projects.show', $project) }}">{{ $project->title }}</a>
     </h3>
-    <p class="post-content">{{ $project->content }}</p>
+    <p class="post-content"><x-mention-text :text="$project->content" /></p>
 
     @if($project->media?->count() > 0)
     <x-project-media :media="$project->media" />

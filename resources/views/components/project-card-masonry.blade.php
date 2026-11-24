@@ -95,7 +95,7 @@ if ($firstMedia) {
         </div>
 
         @if($project->content)
-        <p class="msn-card-desc">{{ Str::limit($project->content, 120) }}</p>
+        <p class="msn-card-desc"><x-mention-text :text="Str::limit($project->content, 120)" /></p>
         @endif
 
         @if($project->technologies?->count() > 0)
