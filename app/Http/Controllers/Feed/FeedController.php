@@ -11,6 +11,7 @@ use App\Services\PeopleDirectoryService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 
 class FeedController extends Controller
@@ -58,7 +59,7 @@ class FeedController extends Controller
         $technologyIds = $user->technologies()->pluck('technologies.id');
         $specialty = $user->profile?->specialty;
 
-        $query = $this->baseQuery()
+        $query = $this->baseQuery($blockedIds)
             ->excludingBlocked($blockedIds)
             ->where('projects.user_id', '!=', $user->id);
 
@@ -90,13 +91,13 @@ class FeedController extends Controller
             return new LengthAwarePaginator([], 0, 15);
         }
 
-        return $this->baseQuery()
+        return $this->baseQuery($blockedIds)
             ->whereIn('projects.user_id', $followingIds)
             ->orderByDesc('projects.created_at')
             ->paginate(15);
     }
 
-    private function baseQuery(): Builder
+    private function baseQuery(Collection $blockedIds): Builder
     {
         $userId = Auth::id();
 
@@ -107,6 +108,10 @@ class FeedController extends Controller
             'likes' => fn ($query) => $query->where('user_id', $userId),
             'bookmarks' => fn ($query) => $query->where('user_id', $userId),
             'skillEndorsements',
+            'recentLikes' => fn ($query) => $query
+                ->with('user.profile')
+                ->when($blockedIds->isNotEmpty(), fn ($query) => $query->whereNotIn('user_id', $blockedIds))
+                ->limit(3),
         ])->discoverable();
     }
 }

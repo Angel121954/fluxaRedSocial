@@ -102,6 +102,11 @@ class Project extends Model
         return $this->hasMany(ProjectLike::class);
     }
 
+    public function recentLikes()
+    {
+        return $this->hasMany(ProjectLike::class)->latest('id');
+    }
+
     public function bookmarks()
     {
         return $this->hasMany(ProjectBookmark::class);

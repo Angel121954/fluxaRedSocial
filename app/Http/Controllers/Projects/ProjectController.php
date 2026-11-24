@@ -60,12 +60,21 @@ class ProjectController extends Controller
             abort(Auth::check() ? 403 : 404);
         }
 
+        $blockedIds = Auth::user()?->blockedUserIds() ?? collect();
+
         $project->load([
             'user.profile',
             'media',
             'technologies',
             'skillEndorsements',
-            ...(Auth::check() ? ['likes', 'bookmarks'] : []),
+            ...(Auth::check() ? [
+                'likes',
+                'bookmarks',
+                'recentLikes' => fn ($query) => $query
+                    ->with('user.profile')
+                    ->when($blockedIds->isNotEmpty(), fn ($query) => $query->whereNotIn('user_id', $blockedIds))
+                    ->limit(3),
+            ] : []),
         ]);
 
         if (! Auth::check()) {

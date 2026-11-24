@@ -293,6 +293,47 @@
     100% { transform: scale(1); }
 }
 
+.post-likers {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+    padding-left: 0.5rem;
+}
+
+.post-likers a {
+    display: block;
+    width: 26px;
+    height: 26px;
+    margin-left: -8px;
+    border-radius: 50%;
+    border: 2px solid var(--surface);
+    background: var(--surface);
+}
+
+.post-likers a:first-child {
+    margin-left: 0;
+}
+
+.post-likers img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+@media (max-width: 480px) {
+    .post-likers {
+        padding-left: 0.25rem;
+    }
+
+    .post-likers a {
+        width: 22px;
+        height: 22px;
+        margin-left: -7px;
+    }
+}
+
 .endorsement-wrap {
     position: relative;
 }

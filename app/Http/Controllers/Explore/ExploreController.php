@@ -9,6 +9,7 @@ use App\Models\Project;
 use App\Models\Technology;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 
 class ExploreController extends Controller
@@ -51,7 +52,7 @@ class ExploreController extends Controller
         $blockedIds = Auth::user()?->blockedUserIds() ?? collect();
         $technology = Technology::where('slug', $slug)->firstOrFail();
 
-        $projects = $this->baseQuery()
+        $projects = $this->baseQuery($blockedIds)
             ->excludingBlocked($blockedIds)
             ->whereHas('technologies', fn (Builder $query) => $query->where('technologies.id', $technology->id));
 
@@ -74,7 +75,7 @@ class ExploreController extends Controller
         $query = trim((string) $request->get('q', ''));
         $like = "%{$query}%";
 
-        $projectsQuery = $this->baseQuery()
+        $projectsQuery = $this->baseQuery($blockedIds)
             ->excludingBlocked($blockedIds)
             ->where(function (Builder $query) use ($like): void {
                 $query->where('projects.title', 'like', $like)
@@ -96,7 +97,7 @@ class ExploreController extends Controller
     {
         $blockedIds = Auth::user()?->blockedUserIds() ?? collect();
 
-        $query = $this->baseQuery()->excludingBlocked($blockedIds);
+        $query = $this->baseQuery($blockedIds)->excludingBlocked($blockedIds);
 
         return match ($type) {
             'trending' => $query->orderByTrending()->paginate(15),
@@ -105,7 +106,7 @@ class ExploreController extends Controller
         };
     }
 
-    private function baseQuery(): Builder
+    private function baseQuery(Collection $blockedIds): Builder
     {
         $userId = Auth::id();
 
@@ -116,6 +117,10 @@ class ExploreController extends Controller
             'likes' => fn ($query) => $query->where('user_id', $userId),
             'bookmarks' => fn ($query) => $query->where('user_id', $userId),
             'skillEndorsements',
+            'recentLikes' => fn ($query) => $query
+                ->with('user.profile')
+                ->when($blockedIds->isNotEmpty(), fn ($query) => $query->whereNotIn('user_id', $blockedIds))
+                ->limit(3),
         ])->discoverable();
     }
 }

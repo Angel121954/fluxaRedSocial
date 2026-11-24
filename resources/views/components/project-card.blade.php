@@ -151,5 +151,17 @@ $skillKeys = array_keys($skills);
             </svg>
             <span>{{ $project->comments_count }}</span>
         </button>
+
+        @if($project->relationLoaded('recentLikes') && $project->recentLikes->isNotEmpty())
+        <div class="post-likers" aria-label="Personas que dieron me gusta">
+            @foreach($project->recentLikes as $like)
+            @if($like->user)
+            <a href="{{ route('profile.show', $like->user->username) }}" title="{{ $like->user->name }}">
+                <img src="{{ $like->user->avatar_url }}" alt="{{ $like->user->name }}" loading="lazy">
+            </a>
+            @endif
+            @endforeach
+        </div>
+        @endif
     </div>
 </div>
