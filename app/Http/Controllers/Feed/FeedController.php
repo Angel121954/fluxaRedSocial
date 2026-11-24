@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Feed;
 
 use App\Http\Controllers\Controller;
 use App\Models\Project;
+use App\Services\DiaryService;
 use App\Services\PeopleDirectoryService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -14,8 +15,11 @@ use Illuminate\Support\Facades\Auth;
 
 class FeedController extends Controller
 {
-    public function index(Request $request, PeopleDirectoryService $peopleDirectory)
-    {
+    public function index(
+        Request $request,
+        DiaryService $diaryService,
+        PeopleDirectoryService $peopleDirectory,
+    ) {
         $user = Auth::user();
         $hasNoFollows = $user->follows()->doesntExist();
         $tab = $this->resolveTab($request);
@@ -38,6 +42,7 @@ class FeedController extends Controller
             'tab' => $tab,
             'isFallback' => $isFallback,
             'suggestedPeople' => $suggestedPeople,
+            'diary' => $diaryService->getActiveDiary(),
         ]);
     }
 

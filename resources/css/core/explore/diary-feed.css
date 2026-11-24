@@ -1,0 +1,117 @@
+@import "../../diary/diary/variables.css";
+
+/* ═══════════════════════════════════════════════════════════
+   diary-feed.css — Acceso al Diario desde el feed
+═══════════════════════════════════════════════════════════ */
+
+.diary-feed-card {
+    position: relative;
+    margin-bottom: 1.25rem;
+    padding: 1.25rem 1.375rem;
+    background: var(--diary-card-bg);
+    border: 1px solid var(--diary-card-border);
+    border-radius: var(--r-xl);
+    overflow: hidden;
+}
+
+.diary-feed-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: var(--diary-violet);
+}
+
+.diary-feed-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.625rem;
+}
+
+.diary-feed-card__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--diary-violet-ring);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--diary-violet-dark);
+    font-size: var(--text-xs);
+    font-weight: 650;
+}
+
+.diary-feed-card__countdown {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--ink-400);
+    font-size: var(--text-xs);
+    font-weight: 550;
+    white-space: nowrap;
+}
+
+.diary-feed-card__countdown svg {
+    flex-shrink: 0;
+}
+
+.diary-feed-card__question {
+    margin: 0 0 0.875rem;
+    color: var(--ink-900);
+    font-size: var(--text-lg);
+    font-weight: 750;
+    letter-spacing: -0.025em;
+    line-height: 1.35;
+}
+
+.diary-feed-card__emoji {
+    margin-left: 0.15rem;
+    font-style: normal;
+}
+
+.diary-feed-card__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.diary-feed-card__responses {
+    color: var(--ink-500);
+    font-size: var(--text-sm);
+}
+
+.diary-feed-card__responses strong {
+    color: var(--ink-800);
+    font-weight: 750;
+}
+
+.diary-feed-card__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--r-md);
+    background: var(--diary-violet);
+    color: #fff;
+    font-size: var(--text-sm);
+    font-weight: 650;
+    text-decoration: none;
+    transition: background 0.15s;
+}
+
+.diary-feed-card__cta:hover {
+    background: var(--diary-violet-dark);
+}
+
+@media (max-width: 640px) {
+    .diary-feed-card {
+        border-right: none;
+        border-left: none;
+        border-radius: 0;
+        margin-bottom: 0.5rem;
+    }
+}

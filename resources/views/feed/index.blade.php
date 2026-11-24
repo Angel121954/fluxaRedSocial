@@ -21,6 +21,8 @@
 
     <x-suggested-people :people="$suggestedPeople" />
 
+    <x-diary-feed-card :diary="$diary" />
+
     @if($topTechnologies->count() > 0)
     <div class="topics-bar">
       <div class="topics-grid" id="topicsGrid">
