@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 class PeopleDirectoryService
 {
@@ -53,6 +54,55 @@ class PeopleDirectoryService
         $this->applySorting($query, $sort, $sharedTechnologyIds->isNotEmpty());
 
         return $query->paginate(self::PER_PAGE)->withQueryString();
+    }
+
+    /**
+     * Desarrolladores relevantes para empezar a construir el grafo social.
+     *
+     * @return Collection<int, User>
+     */
+    public function suggestedFor(User $viewer, int $limit = 4): Collection
+    {
+        $sharedTechnologyIds = $viewer->technologies()->pluck('technologies.id');
+        $blockedIds = $viewer->blockedUserIds();
+        $followingIds = $viewer->follows()->pluck('followed_id');
+
+        $query = User::query()
+            ->select(['users.id', 'users.name', 'users.username'])
+            ->visible()
+            ->where('users.role', '!=', 'guest')
+            ->where('users.account_type', 'developer')
+            ->where('users.id', '!=', $viewer->id)
+            ->whereHas('profile', fn (Builder $query) => $query->where('visibility', 'public'))
+            ->with([
+                'profile:id,user_id,avatar,specialty,country,bio',
+                'technologies:id,name,slug',
+            ])
+            ->withCount([
+                'followers',
+                'projects as public_projects_count' => fn (Builder $query) => $query->where('privacy', 'public'),
+            ]);
+
+        if ($blockedIds->isNotEmpty()) {
+            $query->whereNotIn('users.id', $blockedIds);
+        }
+
+        if ($followingIds->isNotEmpty()) {
+            $query->whereNotIn('users.id', $followingIds);
+        }
+
+        if ($sharedTechnologyIds->isNotEmpty()) {
+            $query->withCount([
+                'technologies as shared_technologies_count' => fn (Builder $query) => $query->whereIn('technologies.id', $sharedTechnologyIds),
+            ])->orderByDesc('shared_technologies_count');
+        }
+
+        return $query
+            ->orderByDesc('followers_count')
+            ->orderByDesc('public_projects_count')
+            ->orderByDesc('users.created_at')
+            ->limit($limit)
+            ->get();
     }
 
     private function applyFilters(Builder $query, array $filters): void

@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!csrf) return;
 
     document.addEventListener('click', async (event) => {
-        const button = event.target.closest('.person-card__follow[data-url]');
+        const button = event.target.closest('.person-card__follow[data-url], .suggested-person__follow[data-url]');
         if (!button || button.dataset.loading === 'true') return;
 
         const wasFollowing = button.classList.contains('is-following');

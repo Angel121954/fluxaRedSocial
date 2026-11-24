@@ -15,9 +15,11 @@
     @if($isFallback)
     <div class="feed-fallback" role="status">
       <span>Aún no sigues a nadie. Esto es lo que está pasando en Fluxa.</span>
-      <a href="{{ route('explore.index') }}">Descubre a quién seguir</a>
+      <a href="{{ route('explore.people') }}">Descubre a quién seguir</a>
     </div>
     @endif
+
+    <x-suggested-people :people="$suggestedPeople" />
 
     @if($topTechnologies->count() > 0)
     <div class="topics-bar">
@@ -48,8 +50,10 @@
 @push('scripts')
 @vite('resources/js/projects/modalComment.js')
 @vite('resources/js/core/explore/index.js')
+@vite('resources/js/core/explore/people.js')
 @endpush
 @push('styles')
 @vite('resources/css/shared/modal.css')
+@vite('resources/css/shared/suggested-people.css')
 @vite('resources/css/core/explore.css')
 @endpush

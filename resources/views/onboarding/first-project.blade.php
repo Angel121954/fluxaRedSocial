@@ -47,6 +47,11 @@
             @endif
         </div>
 
+        <x-suggested-people
+            :people="$suggestedPeople"
+            title="Personas que comparten tu stack"
+            subtitle="Síguelas para que tu feed empiece con contenido relevante." />
+
         @if(! $isVerified)
         <div class="fp-verify fp-verify--soft">
             <strong>Verifica tu correo cuando puedas</strong>
@@ -90,7 +95,11 @@
 <x-new-project />
 @endsection
 
+@push('scripts')
+@vite('resources/js/core/explore/people.js')
+@endpush
 @push('styles')
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+@vite('resources/css/shared/suggested-people.css')
 @vite('resources/css/onboarding/first-project.css')
 @endpush

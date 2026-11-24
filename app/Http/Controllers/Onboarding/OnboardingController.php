@@ -9,6 +9,7 @@ use App\Http\Requests\Onboarding\StoreRoleRequest;
 use App\Models\Technology;
 use App\Models\User;
 use App\Services\AnalyticsService;
+use App\Services\PeopleDirectoryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -96,7 +97,7 @@ class OnboardingController extends Controller
         return redirect()->route('onboarding.firstProject');
     }
 
-    public function firstProject()
+    public function firstProject(PeopleDirectoryService $peopleDirectory)
     {
         /** @var User $user */
         $user = Auth::user();
@@ -110,6 +111,9 @@ class OnboardingController extends Controller
         return view('onboarding.first-project', [
             'canImportGithub' => $user->hasVerifiedEmail(),
             'isVerified' => $user->hasVerifiedEmail(),
+            'suggestedPeople' => $user->follows()->doesntExist()
+                ? $peopleDirectory->suggestedFor($user)
+                : collect(),
         ]);
     }
 }

@@ -44,6 +44,7 @@ export default defineConfig({
                 "resources/css/shared/modal.css",
                 "resources/css/shared/modal-sheet.css",
                 "resources/css/shared/toast.css",
+                "resources/css/shared/suggested-people.css",
 
                 // Core
                 "resources/css/core/explore.css",

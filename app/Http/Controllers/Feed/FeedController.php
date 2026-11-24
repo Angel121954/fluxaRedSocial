@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Feed;
 
 use App\Http\Controllers\Controller;
 use App\Models\Project;
+use App\Services\PeopleDirectoryService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -13,10 +14,12 @@ use Illuminate\Support\Facades\Auth;
 
 class FeedController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, PeopleDirectoryService $peopleDirectory)
     {
+        $user = Auth::user();
+        $hasNoFollows = $user->follows()->doesntExist();
         $tab = $this->resolveTab($request);
-        $isFallback = $tab === 'following' && Auth::user()->follows()->doesntExist();
+        $isFallback = $tab === 'following' && $hasNoFollows;
 
         $projects = $tab === 'following' && ! $isFallback
             ? $this->followingProjects()
@@ -26,7 +29,16 @@ class FeedController extends Controller
             return view('components.project-list', compact('projects'))->render();
         }
 
-        return view('feed.index', compact('projects', 'tab', 'isFallback'));
+        $suggestedPeople = $hasNoFollows && $user->role !== 'guest'
+            ? $peopleDirectory->suggestedFor($user)
+            : collect();
+
+        return view('feed.index', [
+            'projects' => $projects,
+            'tab' => $tab,
+            'isFallback' => $isFallback,
+            'suggestedPeople' => $suggestedPeople,
+        ]);
     }
 
     private function resolveTab(Request $request): string
