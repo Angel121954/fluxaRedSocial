@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -47,6 +48,29 @@ describe('Onboarding', function () {
             ->assertSee('Publica tu primer proyecto')
             ->assertSee('Crear proyecto manualmente')
             ->assertSee('Importar desde GitHub');
+    });
+
+    it('muestra personas sugeridas al terminar el onboarding', function () {
+        $user = User::factory()->create([
+            'onboarding_completed' => true,
+            'account_type' => 'developer',
+        ]);
+        Profile::factory()->for($user)->create(['visibility' => 'public']);
+
+        $candidate = User::factory()->create([
+            'name' => 'Desarrolladora Sugerida',
+            'account_type' => 'developer',
+        ]);
+        Profile::factory()->for($candidate)->create([
+            'visibility' => 'public',
+            'avatar' => null,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('onboarding.firstProject'))
+            ->assertOk()
+            ->assertSee('Personas que comparten tu stack')
+            ->assertSee('Desarrolladora Sugerida');
     });
 
     it('permite publicar sin verificar pero no importar desde GitHub', function () {
