@@ -22,6 +22,8 @@ class Notification extends Model
         'from_user_id',
         'reference_id',
         'reference_type',
+        'group_key',
+        'group_count',
         'is_read',
         'read_at',
     ];
@@ -29,17 +31,27 @@ class Notification extends Model
     protected $casts = [
         'is_read' => 'boolean',
         'read_at' => 'datetime',
+        'group_count' => 'integer',
     ];
 
     const TYPE_MESSAGE = 'message';
+
     const TYPE_FOLLOW = 'follow';
+
     const TYPE_LIKE = 'like';
+
     const TYPE_COMMENT = 'comment';
+
     const TYPE_MENTION = 'mention';
+
     const TYPE_PROJECT = 'project';
+
     const TYPE_ENDORSEMENT = 'endorsement';
+
     const TYPE_BADGE = 'badge';
+
     const TYPE_BOOKMARK = 'bookmark';
+
     const TYPE_SUGGESTION = 'suggestion';
 
     public function getTypeLabelAttribute(): string

@@ -13,6 +13,7 @@ use App\Models\SkillEndorsement;
 use App\Models\User;
 use App\Notifications\WebPushNotification;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification as NotificationFacade;
 
@@ -28,7 +29,8 @@ final class NotificationService
         ?int $referenceId = null,
         ?string $referenceType = null,
         bool $broadcast = true,
-        bool $skipPush = false
+        bool $skipPush = false,
+        ?string $groupKey = null
     ): Notification {
         $notification = Notification::create([
             'user_id' => $userId,
@@ -39,6 +41,7 @@ final class NotificationService
             'from_user_id' => $fromUserId,
             'reference_id' => $referenceId,
             'reference_type' => $referenceType,
+            'group_key' => $groupKey,
         ]);
 
         if ($broadcast) {
@@ -85,6 +88,43 @@ final class NotificationService
             body: $notification->body,
             link: $notification->link,
         ));
+    }
+
+    private static function bumpGroupedLike(
+        int $userId,
+        string $groupKey,
+        int $fromUserId,
+        string $target,
+        string $link,
+    ): ?Notification {
+        return DB::transaction(function () use ($userId, $groupKey, $fromUserId, $target, $link): ?Notification {
+            $notification = Notification::query()
+                ->where('user_id', $userId)
+                ->where('group_key', $groupKey)
+                ->where('is_read', false)
+                ->where('created_at', '>=', now()->subHour())
+                ->lockForUpdate()
+                ->first();
+
+            if (! $notification) {
+                return null;
+            }
+
+            $notification->increment('group_count');
+            $notification->refresh();
+
+            $others = max(1, $notification->group_count - 1);
+            $people = $others === 1 ? 'persona más dio' : 'personas más dieron';
+
+            $notification->forceFill([
+                'title' => 'Nuevos likes',
+                'body' => "y {$others} {$people} like a tu {$target}",
+                'link' => $link,
+                'from_user_id' => $fromUserId,
+            ])->save();
+
+            return $notification;
+        });
     }
 
     private static function getPreferenceFlag(string $type): ?string
@@ -170,16 +210,26 @@ final class NotificationService
 
     public static function notifyProjectLike(int $ownerId, int $likerId, string $likerName, int $projectId, string $projectTitle): Notification
     {
-        $notification = self::createNotification(
+        $groupKey = 'like:project:'.$projectId;
+        $link = self::projectLink($projectId);
+
+        $notification = self::bumpGroupedLike(
+            userId: $ownerId,
+            groupKey: $groupKey,
+            fromUserId: $likerId,
+            target: "proyecto \"{$projectTitle}\"",
+            link: $link,
+        ) ?? self::createNotification(
             userId: $ownerId,
             type: Notification::TYPE_LIKE,
             title: 'Nuevo like',
             body: "{$likerName} dio like a tu proyecto \"{$projectTitle}\"",
-            link: self::projectLink($projectId),
+            link: $link,
             fromUserId: $likerId,
             referenceId: $projectId,
             referenceType: 'project',
-            skipPush: true
+            skipPush: true,
+            groupKey: $groupKey,
         );
 
         self::queueLikePush(
@@ -295,16 +345,26 @@ final class NotificationService
 
     public static function notifyCommentLike(int $commentOwnerId, int $likerId, string $likerName, int $commentId, int $projectId, string $projectTitle): Notification
     {
-        $notification = self::createNotification(
+        $groupKey = 'like:comment:'.$commentId;
+        $link = self::projectLink($projectId);
+
+        $notification = self::bumpGroupedLike(
+            userId: $commentOwnerId,
+            groupKey: $groupKey,
+            fromUserId: $likerId,
+            target: "comentario en \"{$projectTitle}\"",
+            link: $link,
+        ) ?? self::createNotification(
             userId: $commentOwnerId,
             type: Notification::TYPE_LIKE,
             title: 'Like en tu comentario',
             body: "{$likerName} dio like a tu comentario en \"{$projectTitle}\"",
-            link: self::projectLink($projectId),
+            link: $link,
             fromUserId: $likerId,
             referenceId: $commentId,
             referenceType: 'comment',
-            skipPush: true
+            skipPush: true,
+            groupKey: $groupKey,
         );
 
         self::queueLikePush(
