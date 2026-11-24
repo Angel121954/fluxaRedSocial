@@ -14,6 +14,7 @@ use App\Models\Profile;
 use App\Models\User;
 use App\Services\DiaryService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 
 uses(RefreshDatabase::class);
@@ -59,6 +60,16 @@ describe('DiaryService', function () {
 
         it('retorna null cuando no hay diario activo', function () {
             Diary::create(['question' => 'Cerrado', 'emoji' => '❌', 'status' => 'closed']);
+
+            expect(diaryService()->getActiveDiary())->toBeNull();
+        });
+
+        it('retorna null cuando el diario activo superó las 24 horas', function () {
+            $diary = activeDiary();
+
+            DB::table('diaries')->where('id', $diary->id)->update([
+                'created_at' => now()->subHours(25),
+            ]);
 
             expect(diaryService()->getActiveDiary())->toBeNull();
         });
