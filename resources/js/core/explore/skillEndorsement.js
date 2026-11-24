@@ -17,10 +17,14 @@ export function initSkillEndorsement() {
             if (!panel) return;
 
             document.querySelectorAll('.skill-panel.show').forEach(p => {
-                if (p !== panel) p.classList.remove('show');
+                if (p !== panel) {
+                    p.classList.remove('show');
+                    p.closest('.endorsement-wrap')?.querySelector('.endorsement-btn')?.setAttribute('aria-expanded', 'false');
+                }
             });
 
             panel.classList.toggle('show');
+            toggleBtn.setAttribute('aria-expanded', String(panel.classList.contains('show')));
             syncSheetScrim();
             return;
         }
@@ -37,6 +41,7 @@ export function initSkillEndorsement() {
             const countEl = wrap?.querySelector('.endorsement-count');
 
             panel.classList.remove('show');
+            wrap?.querySelector('.endorsement-btn')?.setAttribute('aria-expanded', 'false');
             syncSheetScrim();
 
             toggleEndorsement(projectId, skillType, skillBtn, panel, countEl);
@@ -44,7 +49,10 @@ export function initSkillEndorsement() {
         }
 
         if (!e.target.closest('.endorsement-wrap')) {
-            document.querySelectorAll('.skill-panel.show').forEach(p => p.classList.remove('show'));
+            document.querySelectorAll('.skill-panel.show').forEach(p => {
+                p.classList.remove('show');
+                p.closest('.endorsement-wrap')?.querySelector('.endorsement-btn')?.setAttribute('aria-expanded', 'false');
+            });
             syncSheetScrim();
         }
     });

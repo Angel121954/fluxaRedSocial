@@ -21,11 +21,15 @@ document.addEventListener('click', (e) => {
             if (d !== dropdown) d.classList.remove('open');
         });
         document.querySelectorAll('.post-menu-btn, .msn-card-menu').forEach(b => {
-            if (b !== menuBtn) b.classList.remove('is-open');
+            if (b !== menuBtn) {
+                b.classList.remove('is-open');
+                b.setAttribute('aria-expanded', 'false');
+            }
         });
 
         const isOpen = dropdown?.classList.toggle('open');
         menuBtn.classList.toggle('is-open', isOpen);
+        menuBtn.setAttribute('aria-expanded', String(Boolean(isOpen)));
         return;
     }
 
@@ -40,23 +44,30 @@ document.addEventListener('click', (e) => {
 
         handleProjectAction(action, projectId, dropItem, () => {
             dropItem.closest('.drop-menu')?.classList.remove('open');
-            document.querySelector(`.post-menu-btn[data-project-id="${projectId}"], .msn-card-menu[data-project-id="${projectId}"]`)
-                ?.classList.remove('is-open');
+            const trigger = document.querySelector(`.post-menu-btn[data-project-id="${projectId}"], .msn-card-menu[data-project-id="${projectId}"]`);
+            trigger?.classList.remove('is-open');
+            trigger?.setAttribute('aria-expanded', 'false');
         });
         return;
     }
 
     // Click fuera → cerrar todos
-    document.querySelectorAll('.drop-menu.open').forEach(d => d.classList.remove('open'));
-    document.querySelectorAll('.post-menu-btn.is-open, .msn-card-menu.is-open').forEach(b => b.classList.remove('is-open'));
+    closeAllProjectMenus();
 });
 
 // Cerrar con Escape
 document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    document.querySelectorAll('.drop-menu.open').forEach(d => d.classList.remove('open'));
-    document.querySelectorAll('.post-menu-btn.is-open, .msn-card-menu.is-open').forEach(b => b.classList.remove('is-open'));
+    closeAllProjectMenus();
 });
+
+function closeAllProjectMenus() {
+    document.querySelectorAll('.drop-menu.open').forEach(d => d.classList.remove('open'));
+    document.querySelectorAll('.post-menu-btn.is-open, .msn-card-menu.is-open').forEach(b => {
+        b.classList.remove('is-open');
+        b.setAttribute('aria-expanded', 'false');
+    });
+}
 
 // ── Lógica de acciones ────────────────────────────────────────────────────
 function recordShare(projectSlug) {

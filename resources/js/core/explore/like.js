@@ -16,6 +16,8 @@ export function initLikeButton() {
         const currentCount = parseInt(countSpan.textContent, 10);
 
         likeBtn.classList.toggle("liked");
+        likeBtn.setAttribute("aria-pressed", String(!isLiked));
+        likeBtn.setAttribute("aria-label", isLiked ? "Me gusta" : "Quitar me gusta");
         countSpan.textContent = isLiked ? currentCount - 1 : currentCount + 1;
         svg?.setAttribute("fill", isLiked ? "none" : "currentColor");
 
@@ -40,6 +42,8 @@ export function initLikeButton() {
         } catch (error) {
             console.error("Error:", error);
             likeBtn.classList.toggle("liked");
+            likeBtn.setAttribute("aria-pressed", String(isLiked));
+            likeBtn.setAttribute("aria-label", isLiked ? "Quitar me gusta" : "Me gusta");
             countSpan.textContent = currentCount;
             svg?.setAttribute("fill", isLiked ? "currentColor" : "none");
             showToast('No se pudo actualizar el like', 'error');
