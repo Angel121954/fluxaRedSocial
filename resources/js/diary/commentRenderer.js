@@ -1,6 +1,7 @@
 // commentRenderer.js - Renderizado de comentarios en el modal del Diario
 
 import { escapeHtml } from '../shared/escapeHtml.js';
+import { linkifyMentions } from '../shared/linkifyMentions.js';
 import { relativeTime } from '../shared/relativeTime.js';
 
 function getCurrentUserId() {
@@ -97,7 +98,7 @@ export function renderComments(comments, container) {
                     </button>
                     ` : ''}
                 </div>
-                <p class="comment-text">${escapeHtml(comment.content)}</p>
+                <p class="comment-text">${linkifyMentions(comment.content)}</p>
         <div class="comment-actions">
             <button class="comment-action like-comment-btn ${comment.is_liked ? 'liked' : ''}" data-comment-id="${comment.id}">
                 <svg stroke="currentColor" viewBox="0 0 24 24">
@@ -135,7 +136,7 @@ export function renderComments(comments, container) {
                                         </button>
                                         ` : ''}
                                     </div>
-                                    <p class="comment-text">${escapeHtml(reply.content)}</p>
+                                    <p class="comment-text">${linkifyMentions(reply.content)}</p>
                                 </div>
                             </div>
                         `}).join('')}
@@ -175,7 +176,7 @@ export function addComment(comment, container) {
                     </button>
                     ` : ''}
                 </div>
-                <p class="comment-text">${escapeHtml(comment.content)}</p>
+                <p class="comment-text">${linkifyMentions(comment.content)}</p>
                 <div class="comment-actions">
                     <button class="comment-action like-comment-btn" data-comment-id="${comment.id}">
                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -240,7 +241,7 @@ export function addReply(parentId, reply, container) {
                     </button>
                     ` : ''}
                 </div>
-                <p class="comment-text">${escapeHtml(reply.content)}</p>
+                <p class="comment-text">${linkifyMentions(reply.content)}</p>
             </div>
         </div>
     `;
