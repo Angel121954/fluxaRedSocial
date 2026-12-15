@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\GiphySearchRequest;
+use App\Http\Requests\Api\GiphyTrendingRequest;
 use App\Services\GiphyService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class GiphyController extends Controller
 {
@@ -15,26 +16,19 @@ class GiphyController extends Controller
         protected GiphyService $giphy,
     ) {}
 
-    public function search(Request $request): JsonResponse
+    public function search(GiphySearchRequest $request): JsonResponse
     {
-        $query = $request->string('q')->toString();
-
-        if (empty($query)) {
-            return response()->json(['gifs' => [], 'total' => 0]);
-        }
-
-        $offset = max(0, (int) $request->integer('offset', 0));
-
-        $result = $this->giphy->search($query, $offset);
+        $result = $this->giphy->search(
+            $request->string('q')->toString(),
+            $request->integer('offset', 0),
+        );
 
         return response()->json($result);
     }
 
-    public function trending(Request $request): JsonResponse
+    public function trending(GiphyTrendingRequest $request): JsonResponse
     {
-        $offset = max(0, (int) $request->integer('offset', 0));
-
-        $result = $this->giphy->trending($offset);
+        $result = $this->giphy->trending($request->integer('offset', 0));
 
         return response()->json($result);
     }

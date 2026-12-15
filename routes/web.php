@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DiaryController as AdminDiaryController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Api\GiphyController;
 use App\Http\Controllers\Api\MapController;
 use App\Http\Controllers\Api\SearchController;
 use App\Http\Controllers\Auth\GuestController;
@@ -433,6 +434,13 @@ Route::middleware(['auth', 'prevent-back-history', 'onboarding'])->group(functio
             ->middleware('throttle:uploads');
         Route::post('/api/github/disconnect', [GitHubController::class, 'disconnect'])
             ->name('github.disconnect')
+            ->middleware('throttle:interactions');
+
+        Route::get('/api/giphy/search', [GiphyController::class, 'search'])
+            ->name('giphy.search')
+            ->middleware('throttle:interactions');
+        Route::get('/api/giphy/trending', [GiphyController::class, 'trending'])
+            ->name('giphy.trending')
             ->middleware('throttle:interactions');
 
         /*
