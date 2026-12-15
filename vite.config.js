@@ -106,10 +106,6 @@ export default defineConfig({
                 "resources/css/onboarding/technologies.css",
                 "resources/css/onboarding/first-project.css",
 
-                // Jobs
-                "resources/css/jobs/jobs.css",
-                "resources/css/jobs/newJobOffer.css",
-
                 // Diario
                 "resources/css/diary/diary.css",
 
@@ -207,10 +203,6 @@ export default defineConfig({
 
                 // Salaries JS
                 "resources/js/salaries/index.js",
-
-                // Jobs JS
-                "resources/js/jobs/index.js",
-                "resources/js/jobs/newJobOffer.js",
 
                 // Diario JS
                 "resources/js/diary/index.js",

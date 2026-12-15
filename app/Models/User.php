@@ -172,13 +172,6 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(SalaryReport::class);
     }
 
-    public function bookmarkedJobs()
-    {
-        return $this->belongsToMany(Job::class, 'job_bookmarks')
-            ->withTimestamps()
-            ->orderByPivot('created_at', 'desc');
-    }
-
     public function comments()
     {
         return $this->hasMany(Comment::class);

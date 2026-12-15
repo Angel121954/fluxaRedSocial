@@ -65,10 +65,6 @@ class AppServiceProvider extends ServiceProvider
             'explore.people',
             'feed.index',
             'diary.index',
-            'jobs.index',
-            'jobs.show',
-            'jobs.saved',
-            'jobs.create',
             'salaries.index',
         ], ProfileComposer::class);
     }

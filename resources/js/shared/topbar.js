@@ -128,15 +128,6 @@ document.addEventListener('click', function (e) {
         mobileResults.classList.remove('active');
     }
 
-    // Cerrar dropdown Empleos si se clickea fuera
-    const ddBtn = document.getElementById('jobsDropdownBtn');
-    const ddMenu = document.getElementById('jobsDropdownMenu');
-    if (ddBtn && ddMenu && ddMenu.classList.contains('active') &&
-        !ddBtn.contains(e.target) && !ddMenu.contains(e.target)) {
-        ddBtn.setAttribute('aria-expanded', 'false');
-        ddMenu.classList.remove('active');
-    }
-
     // Cerrar dropdown Ayuda si se clickea fuera
     const helpBtn = document.getElementById('helpDropdownBtn');
     const helpMenu = document.getElementById('helpDropdownMenu');
@@ -166,10 +157,6 @@ function toggleDropdown(e, btnId, menuId) {
     menu.classList.toggle('active', now);
 }
 
-
-function toggleJobsDropdown(e) {
-    toggleDropdown(e, 'jobsDropdownBtn', 'jobsDropdownMenu');
-}
 
 function toggleHelpDropdown(e) {
     toggleDropdown(e, 'helpDropdownBtn', 'helpDropdownMenu');
@@ -231,15 +218,6 @@ document.addEventListener('keydown', function (e) {
             return;
         }
 
-        const ddBtn = document.getElementById('jobsDropdownBtn');
-        const ddMenu = document.getElementById('jobsDropdownMenu');
-        if (ddBtn && ddMenu && ddMenu.classList.contains('active')) {
-            ddBtn.setAttribute('aria-expanded', 'false');
-            ddMenu.classList.remove('active');
-            ddBtn.focus();
-            return;
-        }
-
         const helpBtn = document.getElementById('helpDropdownBtn');
         const helpMenu = document.getElementById('helpDropdownMenu');
         if (helpBtn && helpMenu && helpMenu.classList.contains('active')) {
@@ -253,5 +231,4 @@ document.addEventListener('keydown', function (e) {
 window.toggleMobileMenu = toggleMobileMenu;
 window.closeMobileMenu = closeMobileMenu;
 window.closeMobileMenuAndOpen = closeMobileMenuAndOpen;
-window.toggleJobsDropdown = toggleJobsDropdown;
 window.toggleHelpDropdown = toggleHelpDropdown;
