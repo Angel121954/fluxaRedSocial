@@ -15,7 +15,7 @@ class RestrictGuest
         if (Auth::check() && Auth::user()->role === 'guest') {
             if ($request->expectsJson()) {
                 return response()->json([
-                    'message' => 'Crea una cuenta para usar esta función.'
+                    'message' => 'Crea una cuenta para usar esta función.',
                 ], 403);
             }
 

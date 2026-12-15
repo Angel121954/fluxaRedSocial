@@ -32,7 +32,7 @@ class PrivacyController extends Controller
             ->pluck('id')
             ->toArray();
 
-        if (!empty($convIds)) {
+        if (! empty($convIds)) {
             broadcast(new PrivacyUpdated(
                 userId: $user->id,
                 userName: $user->name,

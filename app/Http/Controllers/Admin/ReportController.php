@@ -11,7 +11,6 @@ use App\Models\ProblemReport;
 use App\Models\ProjectReport;
 use App\Models\UserReport;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ReportController extends Controller

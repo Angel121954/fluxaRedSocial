@@ -19,7 +19,7 @@ class UserBanned implements ShouldBroadcast
 
     public function broadcastOn(): array
     {
-        return [new PrivateChannel('user.banned.' . $this->userId)];
+        return [new PrivateChannel('user.banned.'.$this->userId)];
     }
 
     public function broadcastAs(): string

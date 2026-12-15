@@ -18,6 +18,7 @@ class TopbarComposer
         if (self::$cache !== null) {
             $view->with('unreadMessages', self::$cache['unreadMessages']);
             $view->with('unreadNotifications', self::$cache['unreadNotifications']);
+
             return;
         }
 

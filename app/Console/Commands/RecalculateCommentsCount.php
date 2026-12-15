@@ -10,6 +10,7 @@ use Illuminate\Console\Command;
 class RecalculateCommentsCount extends Command
 {
     protected $signature = 'projects:recalculate-comments';
+
     protected $description = 'Recalculate comments_count for all projects based on actual comments';
 
     public function handle()

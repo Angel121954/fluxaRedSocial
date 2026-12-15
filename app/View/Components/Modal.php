@@ -11,10 +11,15 @@ use Illuminate\View\Component;
 class Modal extends Component
 {
     public string $id;
+
     public ?string $title;
+
     public ?string $subtitle;
+
     public ?string $maxWidth;
+
     public bool $hideHeader;
+
     public bool $hideClose;
 
     public function __construct(

@@ -27,11 +27,13 @@ class CleanGuestUsers extends Command
 
         if ($count === 0) {
             $this->info('No hay cuentas guest expiradas.');
+
             return;
         }
 
         if ($dryRun) {
             $this->info("[DRY-RUN] Se eliminarían {$count} cuenta(s) guest.");
+
             return;
         }
 

@@ -7,7 +7,6 @@ namespace App\Http\Middleware;
 use App\Models\User;
 use Carbon\Carbon;
 use Closure;
-use Illuminate\Support\Facades\Log;
 
 class CleanExpiredGuests
 {

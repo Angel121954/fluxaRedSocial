@@ -47,6 +47,7 @@ class CleanCloudinaryOrphans extends Command
 
         if (empty($resources)) {
             $this->warn('No hay recursos en fluxa/avatares.');
+
             return 0;
         }
 
@@ -56,7 +57,7 @@ class CleanCloudinaryOrphans extends Command
             $publicId = $resource['public_id'];
 
             preg_match('/user_(\d+)$/', $publicId, $matches);
-            if (!isset($matches[1])) {
+            if (! isset($matches[1])) {
                 continue;
             }
 
@@ -65,27 +66,27 @@ class CleanCloudinaryOrphans extends Command
 
             $isOrphan = false;
 
-            if (!$user) {
+            if (! $user) {
                 $isOrphan = true;
                 $reason = 'usuario no existe';
-            } elseif (!$user->profile || !$user->profile->avatar) {
+            } elseif (! $user->profile || ! $user->profile->avatar) {
                 $isOrphan = true;
                 $reason = 'usuario sin avatar';
-            } elseif (!str_contains($user->profile->avatar, $publicId)) {
+            } elseif (! str_contains($user->profile->avatar, $publicId)) {
                 $isOrphan = true;
                 $reason = 'avatar no coincide con Cloudinary';
             }
 
             if ($isOrphan) {
                 $this->line("  [{$publicId}] {$reason}");
-                if (!$dryRun) {
+                if (! $dryRun) {
                     $this->destroy($publicId);
                 }
                 $deleted++;
             }
         }
 
-        $this->info("  Avatares: {$deleted} huérfanos" . ($dryRun ? ' (simulado)' : ' eliminados'));
+        $this->info("  Avatares: {$deleted} huérfanos".($dryRun ? ' (simulado)' : ' eliminados'));
 
         return $deleted;
     }
@@ -97,13 +98,14 @@ class CleanCloudinaryOrphans extends Command
 
         if (empty($resources)) {
             $this->warn('No hay recursos en fluxa/projects.');
+
             return 0;
         }
 
         $dbPublicIds = ProjectMedia::query()
             ->whereNotNull('public_id')
             ->pluck('public_id')
-            ->map(fn(string $id) => trim($id))
+            ->map(fn (string $id) => trim($id))
             ->flip();
 
         $deleted = 0;
@@ -111,16 +113,16 @@ class CleanCloudinaryOrphans extends Command
         foreach ($resources as $resource) {
             $publicId = $resource['public_id'];
 
-            if (!isset($dbPublicIds[$publicId])) {
+            if (! isset($dbPublicIds[$publicId])) {
                 $this->line("  [{$publicId}] no existe en project_media");
-                if (!$dryRun) {
+                if (! $dryRun) {
                     $this->destroy($publicId, $resource['resource_type'] ?? 'image');
                 }
                 $deleted++;
             }
         }
 
-        $this->info("  Projects: {$deleted} huérfanos" . ($dryRun ? ' (simulado)' : ' eliminados'));
+        $this->info("  Projects: {$deleted} huérfanos".($dryRun ? ' (simulado)' : ' eliminados'));
 
         return $deleted;
     }
@@ -139,7 +141,7 @@ class CleanCloudinaryOrphans extends Command
         $dbPublicIds = Message::query()
             ->whereNotNull('public_id')
             ->pluck('public_id')
-            ->map(fn(string $id) => trim($id))
+            ->map(fn (string $id) => trim($id))
             ->flip();
 
         $deleted = 0;
@@ -147,16 +149,16 @@ class CleanCloudinaryOrphans extends Command
         foreach ($resources as $resource) {
             $publicId = $resource['public_id'];
 
-            if (!isset($dbPublicIds[$publicId])) {
+            if (! isset($dbPublicIds[$publicId])) {
                 $this->line("  [{$publicId}] no existe en messages");
-                if (!$dryRun) {
+                if (! $dryRun) {
                     $this->destroy($publicId, $resource['resource_type'] ?? 'image');
                 }
                 $deleted++;
             }
         }
 
-        $this->info("  Messages: {$deleted} huérfanos" . ($dryRun ? ' (simulado)' : ' eliminados'));
+        $this->info("  Messages: {$deleted} huérfanos".($dryRun ? ' (simulado)' : ' eliminados'));
 
         return $deleted;
     }
@@ -168,6 +170,7 @@ class CleanCloudinaryOrphans extends Command
 
         if (empty($resources)) {
             $this->warn('No hay recursos en fluxa/suggestions.');
+
             return 0;
         }
 
@@ -182,6 +185,7 @@ class CleanCloudinaryOrphans extends Command
                         return pathinfo($parts[1], PATHINFO_FILENAME);
                     }
                 }
+
                 return $path;
             })
             ->filter()
@@ -192,16 +196,16 @@ class CleanCloudinaryOrphans extends Command
         foreach ($resources as $resource) {
             $publicId = $resource['public_id'];
 
-            if (!isset($dbPublicIds[$publicId])) {
+            if (! isset($dbPublicIds[$publicId])) {
                 $this->line("  [{$publicId}] no existe en suggestions");
-                if (!$dryRun) {
+                if (! $dryRun) {
                     $this->destroy($publicId);
                 }
                 $deleted++;
             }
         }
 
-        $this->info("  Suggestions: {$deleted} huérfanos" . ($dryRun ? ' (simulado)' : ' eliminados'));
+        $this->info("  Suggestions: {$deleted} huérfanos".($dryRun ? ' (simulado)' : ' eliminados'));
 
         return $deleted;
     }

@@ -6,7 +6,6 @@ namespace App\Policies;
 
 use App\Models\User;
 use App\Models\WorkExperience;
-use Illuminate\Auth\Access\Response;
 
 class WorkExperiencePolicy
 {

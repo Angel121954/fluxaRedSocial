@@ -6,13 +6,12 @@ namespace App\Policies;
 
 use App\Models\Conversation;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class ConversationPolicy
 {
     public function view(User $user, Conversation $conversation): bool
     {
-        return $user->id === $conversation->user_a_id || 
+        return $user->id === $conversation->user_a_id ||
                $user->id === $conversation->user_b_id;
     }
 
@@ -23,7 +22,7 @@ class ConversationPolicy
 
     public function sendMessage(User $user, Conversation $conversation): bool
     {
-        return $user->id === $conversation->user_a_id || 
+        return $user->id === $conversation->user_a_id ||
                $user->id === $conversation->user_b_id;
     }
 }

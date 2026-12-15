@@ -257,7 +257,7 @@ describe('ProjectService', function () {
             $project = Project::factory()->create(['user_id' => $user->id]);
 
             expect(fn () => projService()->endorseProject($project, $user->id, 'leadership'))
-                ->toThrow(\Exception::class, 'No puedes recomendar las habilidades de tu propio proyecto.');
+                ->toThrow(Exception::class, 'No puedes recomendar las habilidades de tu propio proyecto.');
         });
 
         it('cambia el skill type si ya existe un endorsement', function () {

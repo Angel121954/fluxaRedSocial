@@ -23,7 +23,7 @@ class GitHubService
     {
         $response = Http::withToken($user->github_token)
             ->accept('application/vnd.github.v3+json')
-            ->get(self::API_URL . '/user/repos', [
+            ->get(self::API_URL.'/user/repos', [
                 'per_page' => 100,
                 'sort' => 'updated',
                 'type' => 'all',
@@ -58,10 +58,10 @@ class GitHubService
     {
         $response = Http::withToken($user->github_token)
             ->accept('application/vnd.github.v3+json')
-            ->get(self::API_URL . '/repos/' . $fullName);
+            ->get(self::API_URL.'/repos/'.$fullName);
 
         if ($response->failed()) {
-            throw new \RuntimeException('No se pudo obtener información del repositorio: ' . $fullName);
+            throw new \RuntimeException('No se pudo obtener información del repositorio: '.$fullName);
         }
 
         $repo = $response->json();
@@ -69,11 +69,11 @@ class GitHubService
         $title = $repo['name'];
         $description = $repo['description']
             ?? $repo['name']
-            . ' — Proyecto importado desde GitHub';
+            .' — Proyecto importado desde GitHub';
 
         $content = $description;
         if ($repo['html_url']) {
-            $content .= "\n\n🔗 Repositorio: " . $repo['html_url'];
+            $content .= "\n\n🔗 Repositorio: ".$repo['html_url'];
         }
 
         $project = Project::create([
@@ -118,7 +118,7 @@ class GitHubService
             file_put_contents($tempPath, $imageContent);
 
             $uploaded = $this->cloudinaryService->upload(
-                new \Illuminate\Http\UploadedFile($tempPath, 'preview.png', 'image/png', null, true),
+                new UploadedFile($tempPath, 'preview.png', 'image/png', null, true),
                 'fluxa/proyectos',
                 null,
                 ['resource_type' => 'image']
@@ -158,7 +158,7 @@ class GitHubService
         try {
             Http::withToken($token)
                 ->accept('application/vnd.github.v3+json')
-                ->delete(self::API_URL . '/applications/' . config('services.github.client_id') . '/grant');
+                ->delete(self::API_URL.'/applications/'.config('services.github.client_id').'/grant');
         } catch (\Exception $e) {
             Log::warning('No se pudo revocar token de GitHub', ['user_id' => $user->id]);
         }

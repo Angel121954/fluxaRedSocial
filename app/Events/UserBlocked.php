@@ -21,7 +21,7 @@ class UserBlocked implements ShouldBroadcast
     public function broadcastOn(): array
     {
         return [
-            new PrivateChannel('messages.user.' . $this->blockedId),
+            new PrivateChannel('messages.user.'.$this->blockedId),
         ];
     }
 

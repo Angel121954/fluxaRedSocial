@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\Conversation;
 use Illuminate\Support\Facades\Broadcast;
 
 Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
@@ -9,7 +10,7 @@ Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
 });
 
 Broadcast::channel('messages.{conversationId}', function ($user, int $conversationId) {
-    return \App\Models\Conversation::where('id', $conversationId)
+    return Conversation::where('id', $conversationId)
         ->where(function ($q) use ($user) {
             $q->where('user_a_id', $user->id)
                 ->orWhere('user_b_id', $user->id);

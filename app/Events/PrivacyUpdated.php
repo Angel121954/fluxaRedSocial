@@ -22,11 +22,11 @@ class PrivacyUpdated implements ShouldBroadcast
     public function broadcastOn(): array
     {
         $channels = array_map(
-            fn($convId) => new PrivateChannel('messages.' . $convId),
+            fn ($convId) => new PrivateChannel('messages.'.$convId),
             $this->conversationIds
         );
 
-        $channels[] = new PrivateChannel('user.privacy.' . $this->userId);
+        $channels[] = new PrivateChannel('user.privacy.'.$this->userId);
 
         return $channels;
     }

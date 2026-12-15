@@ -25,7 +25,7 @@ class FollowToggled implements ShouldBroadcast
     public function broadcastOn(): array
     {
         return [
-            new PrivateChannel('user.follow.' . $this->followerId),
+            new PrivateChannel('user.follow.'.$this->followerId),
         ];
     }
 

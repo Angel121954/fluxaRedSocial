@@ -21,7 +21,7 @@ class PasswordController extends Controller
         // ── 1. Validación de formato y reglas ───────────────────────
         $validated = $request->validateWithBag('updatePassword', [
             'current_password' => ['required', 'string'],
-            'password'         => ['required', 'string', Password::defaults(), 'confirmed'],
+            'password' => ['required', 'string', Password::defaults(), 'confirmed'],
         ]);
 
         // ── 2. Verificar que la contraseña actual sea correcta ───────

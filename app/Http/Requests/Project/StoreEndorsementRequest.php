@@ -17,7 +17,7 @@ class StoreEndorsementRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'skill_type' => 'required|string|in:' . implode(',', array_keys(SkillEndorsement::SKILLS)),
+            'skill_type' => 'required|string|in:'.implode(',', array_keys(SkillEndorsement::SKILLS)),
         ];
     }
 

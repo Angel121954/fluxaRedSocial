@@ -24,6 +24,7 @@ class GiphyService
     {
         if (empty($this->apiKey)) {
             Log::error('GIPHY API key no configurada');
+
             return [];
         }
 
@@ -41,6 +42,7 @@ class GiphyService
                 'status' => $response->status(),
                 'query' => $query,
             ]);
+
             return [];
         }
 
@@ -51,11 +53,12 @@ class GiphyService
     {
         if (empty($this->apiKey)) {
             Log::error('GIPHY API key no configurada');
+
             return [];
         }
 
-        //// se obtiene la respuesta de la API externa con un arreglo
-        //// asignando los valores
+        // // se obtiene la respuesta de la API externa con un arreglo
+        // // asignando los valores
         $response = Http::get("{$this->baseUrl}/trending", [
             'api_key' => $this->apiKey,
             'limit' => self::LIMIT,
@@ -67,6 +70,7 @@ class GiphyService
             Log::error('Error al obtener trending GIFs de GIPHY', [
                 'status' => $response->status(),
             ]);
+
             return [];
         }
 
@@ -79,7 +83,7 @@ class GiphyService
             return ['gifs' => [], 'total' => 0];
         }
 
-        $gifs = array_map(fn(array $gif): array => [
+        $gifs = array_map(fn (array $gif): array => [
             'id' => $gif['id'],
             'title' => $gif['title'] ?? '',
             'preview_url' => $gif['images']['fixed_height']['url'] ?? '',

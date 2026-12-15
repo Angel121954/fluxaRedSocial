@@ -18,7 +18,7 @@ class PruneNotifications extends Command
 
     public function handle(): void
     {
-        $days   = (int) $this->option('days');
+        $days = (int) $this->option('days');
         $dryRun = (bool) $this->option('dry-run');
 
         $query = Notification::where('is_read', true)
@@ -28,11 +28,13 @@ class PruneNotifications extends Command
 
         if ($count === 0) {
             $this->info("No hay notificaciones leídas con más de {$days} días.");
+
             return;
         }
 
         if ($dryRun) {
             $this->info("[DRY-RUN] Se eliminarían {$count} notificación(es) leída(s) con más de {$days} días.");
+
             return;
         }
 
@@ -41,7 +43,7 @@ class PruneNotifications extends Command
         $this->info("Se eliminaron {$count} notificación(es) leída(s) con más de {$days} días.");
         Log::info('Notificaciones antiguas eliminadas', [
             'count' => $count,
-            'days'  => $days,
+            'days' => $days,
         ]);
     }
 }

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Education extends Model
 {
     protected $table = 'educations';
+
     protected $fillable = [
         'user_id',
         'institution',
@@ -20,7 +21,7 @@ class Education extends Model
     ];
 
     protected $casts = [
-        'current'        => 'boolean',
+        'current' => 'boolean',
         'graduated_year' => 'integer',
     ];
 

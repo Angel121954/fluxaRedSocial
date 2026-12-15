@@ -5,12 +5,9 @@ declare(strict_types=1);
 namespace App\Events;
 
 use App\Models\Message;
-use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
 
 class NewMessage implements ShouldBroadcast
 {
@@ -25,8 +22,8 @@ class NewMessage implements ShouldBroadcast
     public function broadcastOn(): array
     {
         return [
-            new PrivateChannel('messages.' . $this->conversationId),
-            new PrivateChannel('messages.user.' . $this->recipientId),
+            new PrivateChannel('messages.'.$this->conversationId),
+            new PrivateChannel('messages.user.'.$this->recipientId),
         ];
     }
 

@@ -26,6 +26,7 @@ class GeocodeProfiles extends Command
 
         if ($profiles->isEmpty()) {
             $this->info('No hay perfiles pendientes de geocodificar.');
+
             return;
         }
 
@@ -33,6 +34,7 @@ class GeocodeProfiles extends Command
 
         if ($dryRun) {
             $this->warn('Modo --dry-run: no se realizaron cambios.');
+
             return;
         }
 

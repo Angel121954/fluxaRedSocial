@@ -62,7 +62,7 @@ class SkillEndorsement extends Model
             ->toArray();
 
         foreach (self::SKILLS as $key => $skill) {
-            if (!isset($counts[$key])) {
+            if (! isset($counts[$key])) {
                 $counts[$key] = 0;
             }
         }

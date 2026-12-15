@@ -23,7 +23,7 @@ class LocationService
     public function getCountries(): array
     {
         return Cache::remember('countries', 86400, function () {
-            return array_map(fn($item) => [
+            return array_map(fn ($item) => [
                 'name' => $item['name'],
             ], $this->data);
         });
@@ -31,13 +31,15 @@ class LocationService
 
     public function getCities(string $countryName): array
     {
-        $key = 'cities_' . md5($countryName);
+        $key = 'cities_'.md5($countryName);
+
         return Cache::remember($key, 86400, function () use ($countryName) {
             foreach ($this->data as $item) {
                 if (strtolower($item['name']) === strtolower($countryName)) {
                     return $item['cities'];
                 }
             }
+
             return [];
         });
     }
@@ -45,7 +47,7 @@ class LocationService
     public function geocode(string $country, ?string $city = null): ?array
     {
         $query = $city ? "{$city}, {$country}" : $country;
-        $cacheKey = 'geocode_' . md5($query);
+        $cacheKey = 'geocode_'.md5($query);
 
         $cached = Cache::get($cacheKey);
         if ($cached !== null) {

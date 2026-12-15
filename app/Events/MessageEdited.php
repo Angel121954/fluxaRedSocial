@@ -22,8 +22,8 @@ class MessageEdited implements ShouldBroadcast
     public function broadcastOn(): array
     {
         return [
-            new PrivateChannel('messages.' . $this->conversationId),
-            new PrivateChannel('messages.user.' . $this->recipientId),
+            new PrivateChannel('messages.'.$this->conversationId),
+            new PrivateChannel('messages.user.'.$this->recipientId),
         ];
     }
 

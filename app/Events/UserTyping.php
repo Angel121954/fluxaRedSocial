@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Events;
 
-use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
@@ -23,7 +22,7 @@ class UserTyping implements ShouldBroadcast
 
     public function broadcastOn(): array
     {
-        return [new PrivateChannel('messages.' . $this->conversationId)];
+        return [new PrivateChannel('messages.'.$this->conversationId)];
     }
 
     public function broadcastAs(): string

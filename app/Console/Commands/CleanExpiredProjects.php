@@ -6,12 +6,14 @@ namespace App\Console\Commands;
 
 use App\Models\Project;
 use App\Models\ProjectMedia;
+use Cloudinary\Cloudinary;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 
 class CleanExpiredProjects extends Command
 {
-    protected $signature   = 'projects:cleanup {--days=7 : Días desde el soft-delete para forzar eliminación}';
+    protected $signature = 'projects:cleanup {--days=7 : Días desde el soft-delete para forzar eliminación}';
+
     protected $description = 'Elimina permanentemente proyectos soft-deleteados con más de N días de antigüedad';
 
     public function handle(): void
@@ -28,7 +30,7 @@ class CleanExpiredProjects extends Command
             return;
         }
 
-        $cloudinary = new \Cloudinary\Cloudinary(config('cloudinary.cloud_url'));
+        $cloudinary = new Cloudinary(config('cloudinary.cloud_url'));
         $bar = $this->output->createProgressBar($projects->count());
         $bar->start();
 
@@ -43,8 +45,8 @@ class CleanExpiredProjects extends Command
                         } catch (\Exception $e) {
                             Log::warning('No se pudo eliminar media de Cloudinary', [
                                 'project_id' => $project->id,
-                                'public_id'  => $media->public_id,
-                                'error'      => $e->getMessage(),
+                                'public_id' => $media->public_id,
+                                'error' => $e->getMessage(),
                             ]);
                         }
                     }
@@ -55,13 +57,13 @@ class CleanExpiredProjects extends Command
                 $this->line(" Proyecto #{$project->id} eliminado.");
                 Log::info('Proyecto eliminado definitivamente', [
                     'project_id' => $project->id,
-                    'title'      => $project->title,
+                    'title' => $project->title,
                 ]);
             } catch (\Exception $e) {
                 $this->error(" Error eliminando proyecto #{$project->id}: {$e->getMessage()}");
                 Log::error('Error eliminando proyecto permanentemente', [
                     'project_id' => $project->id,
-                    'error'      => $e->getMessage(),
+                    'error' => $e->getMessage(),
                 ]);
             }
 

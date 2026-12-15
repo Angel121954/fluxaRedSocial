@@ -6,7 +6,6 @@ namespace App\Events;
 
 use App\Models\Conversation;
 use App\Models\Message;
-use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
@@ -25,8 +24,8 @@ class ConversationCreated implements ShouldBroadcast
     public function broadcastOn(): array
     {
         return [
-            new PrivateChannel('messages.user.' . $this->otherUserId),
-            new PrivateChannel('notifications.' . $this->otherUserId),
+            new PrivateChannel('messages.user.'.$this->otherUserId),
+            new PrivateChannel('notifications.'.$this->otherUserId),
         ];
     }
 
