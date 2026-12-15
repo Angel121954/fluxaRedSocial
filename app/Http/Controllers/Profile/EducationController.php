@@ -8,13 +8,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Profile\StoreEducationRequest;
 use App\Http\Requests\Profile\UpdateEducationRequest;
 use App\Models\Education;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 
 class EducationController extends Controller
 {
-    private const MAX_EDUCATIONS = 5;
-
-    public function index()
+    public function index(): View
     {
         $educations = Education::where('user_id', Auth::id())
             ->orderByDesc('graduated_year')
@@ -22,13 +22,15 @@ class EducationController extends Controller
 
         return view('profile.educations', [
             'educations' => $educations,
-            'limits' => ['max_educations' => self::MAX_EDUCATIONS],
+            'limits' => ['max_educations' => (int) config('plans.max_educations')],
         ]);
     }
 
-    public function store(StoreEducationRequest $request)
+    public function store(StoreEducationRequest $request): RedirectResponse
     {
-        if (Education::where('user_id', Auth::id())->count() >= self::MAX_EDUCATIONS) {
+        $limit = (int) config('plans.max_educations');
+
+        if (Education::where('user_id', Auth::id())->count() >= $limit) {
             return back()->with('error', 'Has alcanzado el límite máximo de educaciones.');
         }
 
@@ -45,10 +47,10 @@ class EducationController extends Controller
         return back()->with('success', 'Educación agregada correctamente.');
     }
 
-    public function update(UpdateEducationRequest $request, Education $education)
+    public function update(UpdateEducationRequest $request, Education $education): RedirectResponse
     {
         $this->authorize('update', $education);
-        
+
         $validated = $request->validated();
         $validated['current'] = $request->boolean('current');
 
@@ -61,10 +63,10 @@ class EducationController extends Controller
         return back()->with('success', 'Educación actualizada correctamente.');
     }
 
-    public function destroy(Education $education)
+    public function destroy(Education $education): RedirectResponse
     {
         $this->authorize('delete', $education);
-        
+
         $education->delete();
 
         return back()->with('success', 'Educación eliminada correctamente.');

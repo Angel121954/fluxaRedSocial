@@ -14,8 +14,6 @@ use Illuminate\Support\Facades\Auth;
 
 class CredentialController extends Controller
 {
-    private const MAX_CREDENTIALS = 10;
-
     public function index(): View
     {
         $credentials = Credential::where('user_id', Auth::id())
@@ -24,16 +22,18 @@ class CredentialController extends Controller
 
         return view('profile.credentials', [
             'credentials' => $credentials,
-            'limits' => ['max_credentials' => self::MAX_CREDENTIALS],
+            'limits' => ['max_credentials' => (int) config('plans.max_credentials')],
         ]);
     }
 
     public function store(StoreCredentialRequest $request): RedirectResponse
     {
-        if (Credential::where('user_id', Auth::id())->count() >= self::MAX_CREDENTIALS) {
+        $limit = (int) config('plans.max_credentials');
+
+        if (Credential::where('user_id', Auth::id())->count() >= $limit) {
             return back()
                 ->withInput()
-                ->withErrors(['title' => 'Has alcanzado el límite de '.self::MAX_CREDENTIALS.' certificaciones.']);
+                ->withErrors(['title' => 'Has alcanzado el límite de '.$limit.' certificaciones.']);
         }
 
         $validated = $request->validated();

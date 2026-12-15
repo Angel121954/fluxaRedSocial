@@ -9,6 +9,8 @@ use App\Http\Requests\Profile\StoreWorkExperienceRequest;
 use App\Http\Requests\Profile\UpdateWorkExperienceRequest;
 use App\Models\Technology;
 use App\Models\WorkExperience;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 
@@ -17,12 +19,12 @@ class WorkExperienceController extends Controller
     private function getLimits(): array
     {
         return [
-            'max_work_experiences' => 5,
-            'max_current_jobs' => 2,
+            'max_work_experiences' => (int) config('plans.max_work_experiences'),
+            'max_current_jobs' => (int) config('plans.max_current_jobs'),
         ];
     }
 
-    public function index()
+    public function index(): View
     {
         // Se cargan las tecnologías de cada experiencia para pintar los chips
         // y para que el modal de edición sepa cuáles vienen seleccionadas.
@@ -41,7 +43,7 @@ class WorkExperienceController extends Controller
         return view('profile.work-experiences', compact('experiences', 'limits', 'allTechnologies'));
     }
 
-    public function store(StoreWorkExperienceRequest $request)
+    public function store(StoreWorkExperienceRequest $request): RedirectResponse
     {
         $limits = $this->getLimits();
         $totalCount = WorkExperience::where('user_id', Auth::id())->count();
@@ -72,7 +74,7 @@ class WorkExperienceController extends Controller
             ->with('success', 'Experiencia laboral agregada correctamente.');
     }
 
-    public function update(UpdateWorkExperienceRequest $request, WorkExperience $workExperience)
+    public function update(UpdateWorkExperienceRequest $request, WorkExperience $workExperience): RedirectResponse
     {
         $this->authorize('update', $workExperience);
 
@@ -95,7 +97,7 @@ class WorkExperienceController extends Controller
             ->with('success', 'Experiencia laboral actualizada correctamente.');
     }
 
-    public function destroy(WorkExperience $workExperience)
+    public function destroy(WorkExperience $workExperience): RedirectResponse
     {
         $this->authorize('delete', $workExperience);
 
