@@ -6,7 +6,7 @@
 <div class="edit-layout">
     <x-sidebar :profile="$profile" />
 
-    <main class="main-content">
+    <main class="main-content" id="main-content">
         <h1 class="page-title">Privacidad</h1>
         <p class="page-subtitle">Gestiona la privacidad y protección de tu cuenta</p>
 

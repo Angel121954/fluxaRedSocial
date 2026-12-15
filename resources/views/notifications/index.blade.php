@@ -3,7 +3,7 @@
 @section('content')
 <x-topbar :profile="$profile" />
 
-<div class="feed-layout">
+<div class="feed-layout" id="main-content">
   <div class="feed-main" style="max-width: 680px; margin: 0 auto;">
     <div class="feed-header">
       <h1 class="feed-title">Notificaciones</h1>

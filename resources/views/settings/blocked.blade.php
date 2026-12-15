@@ -6,7 +6,7 @@
 <div class="edit-layout">
     <x-sidebar :profile="$profile" />
 
-    <main class="main-content">
+    <main class="main-content" id="main-content">
         <h1 class="page-title">Usuarios bloqueados</h1>
         <p class="page-subtitle">Las personas que bloqueaste no pueden interactuar contigo ni ver tu contenido.</p>
 

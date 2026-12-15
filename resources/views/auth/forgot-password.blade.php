@@ -10,7 +10,7 @@
 </nav>
 
 <!-- MAIN -->
-<main class="main">
+<main class="main" id="main-content">
 
     <!-- LEFT -->
     <div class="left-panel">

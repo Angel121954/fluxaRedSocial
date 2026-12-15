@@ -11,7 +11,7 @@
     <x-sidebar :profile="$profile" />
 
     {{-- ──── MAIN CONTENT ──── --}}
-    <main class="main-content">
+    <main class="main-content" id="main-content">
 
         {{-- ══ CABECERA ══════════════════════════════════════════════ --}}
         <h1 class="page-title">Educación</h1>

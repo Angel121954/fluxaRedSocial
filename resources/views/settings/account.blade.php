@@ -9,7 +9,7 @@
     <x-sidebar :profile="$profile" />
 
     <!-- ──── MAIN CONTENT ──── -->
-    <main class="main-content">
+    <main class="main-content" id="main-content">
         <h1 class="page-title">Cuenta</h1>
         <p class="page-subtitle">
             Administra la información de tu cuenta y preferencias de acceso en Fluxa

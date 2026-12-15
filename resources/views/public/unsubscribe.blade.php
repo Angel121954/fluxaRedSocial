@@ -9,7 +9,7 @@
 @section('content')
 <x-topbar :profile="$profile" />
 
-<main class="unsubscribe-page">
+<main class="unsubscribe-page" id="main-content">
     <div class="unsubscribe-card">
         <span class="unsubscribe-badge">Correos de Fluxa</span>
 

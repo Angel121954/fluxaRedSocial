@@ -4,7 +4,7 @@
 @section('content')
 <x-topbar />
 
-<div class="msgs-page">
+<div class="msgs-page" id="main-content">
     <div class="msgs-wrapper">
         <div class="msgs-layout{{ isset($activeConversation) ? ' chat-active' : '' }}" id="msgsLayout">
 

@@ -5,7 +5,7 @@
 
 <h1 class="sr-only">Feed de proyectos</h1>
 
-<div class="feed-layout">
+<div class="feed-layout" id="main-content">
   <div class="feed-main">
     <div class="feed-tabs">
       <a href="{{ route('feed.index', ['tab' => 'for-you']) }}" class="feed-tab {{ $tab === 'for-you' ? 'active' : '' }}">Para ti</a>

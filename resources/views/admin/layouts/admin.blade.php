@@ -204,7 +204,7 @@
         </header>
 
         <!-- Page content -->
-        <main class="page-content">
+        <main class="page-content" id="main-content">
             @yield('admin-content')
         </main>
     </div><!-- /main -->

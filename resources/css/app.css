@@ -13,6 +13,26 @@
     }
 }
 
+.skip-link {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 9999;
+    padding: 0.5rem 0.875rem;
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    color: var(--accent-text);
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: var(--shadow-md);
+    transform: translateY(-200%);
+    transition: transform 200ms ease-out;
+}
+
+.skip-link:focus-visible {
+    transform: translateY(0);
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

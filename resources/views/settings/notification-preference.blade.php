@@ -6,7 +6,7 @@
 <div class="edit-layout">
     <x-sidebar :profile="$profile" />
 
-    <main class="main-content">
+    <main class="main-content" id="main-content">
         <h1 class="page-title">Preferencias de notificaciones</h1>
         <p class="page-subtitle">Administra cómo y cuándo quieres recibir <strong>notificaciones</strong>.</p>
 

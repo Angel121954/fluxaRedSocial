@@ -19,7 +19,7 @@
 <!-- ══════════════════════════════════════════
      FEED LAYOUT
 ══════════════════════════════════════════ -->
-<div class="feed-layout">
+<div class="feed-layout" id="main-content">
   <!-- ──── FEED COLUMN ──── -->
   <div class="feed-main">
     @unless(request()->is('explore/map'))

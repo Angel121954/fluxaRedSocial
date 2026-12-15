@@ -6,7 +6,7 @@
 <div class="edit-layout">
     <x-sidebar :profile="$profile" />
 
-    <main class="main-content">
+    <main class="main-content" id="main-content">
         <h1 class="page-title">Editar perfil</h1>
         <p class="page-subtitle">Actualiza tu información personal y cómo apareces en Fluxa</p>
 

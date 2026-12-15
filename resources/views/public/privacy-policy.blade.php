@@ -95,7 +95,7 @@
     </aside>
 
     {{-- Contenido principal --}}
-    <main class="privacy-content">
+    <main class="privacy-content" id="main-content">
 
         <section class="privacy-section" id="p1">
             <div class="privacy-section-header">

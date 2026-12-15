@@ -48,7 +48,7 @@
     </aside>
 
     {{-- Contenido principal --}}
-    <main class="terms-content">
+    <main class="terms-content" id="main-content">
 
         <section class="terms-section" id="s1">
             <div class="terms-section-header">

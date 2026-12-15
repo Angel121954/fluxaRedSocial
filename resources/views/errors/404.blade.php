@@ -16,7 +16,7 @@
     ])
 </head>
 <body class="nf-page">
-    <main class="nf-shell">
+    <main class="nf-shell" id="main-content">
         <a href="{{ url('/') }}" class="nf-brand" aria-label="Fluxa — volver al inicio">
             <img src="{{ asset('img/logo-fluxa.png') }}" alt="Fluxa" height="30">
         </a>

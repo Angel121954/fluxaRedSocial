@@ -9,7 +9,7 @@
 @section('content')
 <x-topbar :profile="$profile" />
 
-<div class="feed-layout">
+<div class="feed-layout" id="main-content">
     <div class="feed-main">
         <x-explore-tabs active="people" />
 

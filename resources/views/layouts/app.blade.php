@@ -69,6 +69,7 @@
     data-no-bottom-padding
     @endif
     @section('body-attributes')@show>
+    <a class="skip-link" href="#main-content">Saltar al contenido</a>
     @yield('content')
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 

@@ -45,7 +45,7 @@
     </nav>
 </header>
 
-<main class="pp-main">
+<main class="pp-main" id="main-content">
     <article class="pp-article">
         <div class="pp-author">
             @if($project->user)

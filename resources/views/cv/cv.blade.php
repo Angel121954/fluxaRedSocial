@@ -10,7 +10,7 @@
     <x-sidebar :profile="$profile" />
 
     {{-- ──── MAIN CONTENT ──── --}}
-    <main class="main-content">
+    <main class="main-content" id="main-content">
         <h1 class="page-title">CV / Perfil profesional</h1>
         <p class="page-subtitle">Personaliza la configuración de la generación de tu CV y cómo aparecerá tu perfil profesional.</p>
 

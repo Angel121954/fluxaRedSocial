@@ -9,7 +9,7 @@
     <x-sidebar :profile="$profile" />
 
     {{-- ──── MAIN CONTENT ──── --}}
-    <main class="main-content">
+    <main class="main-content" id="main-content">
         <h1 class="page-title">Seguridad</h1>
         <p class="page-subtitle">Protege tu cuenta con las configuraciones de seguridad disponibles.</p>
 

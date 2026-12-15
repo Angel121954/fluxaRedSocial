@@ -17,7 +17,7 @@
 
 <x-topbar :profile="$profile" />
 
-<div class="diary-page">
+<div class="diary-page" id="main-content">
 
     {{-- ── Encabezado ─────────────────────────────────────────────── --}}
     <div class="diary-page-header">

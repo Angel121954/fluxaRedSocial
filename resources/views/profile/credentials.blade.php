@@ -7,7 +7,7 @@
 <div class="edit-layout">
     <x-sidebar :profile="$profile" />
 
-    <main class="main-content">
+    <main class="main-content" id="main-content">
         <h1 class="page-title">Certificaciones</h1>
         <p class="page-subtitle">Agrega certificaciones, cursos y credenciales que respalden tu perfil profesional.</p>
         <p class="form-hint career-privacy-note">
