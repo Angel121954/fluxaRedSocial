@@ -27,7 +27,7 @@
                         <div class="rp-user">
                             <img src="{{ $report->user?->avatar_url }}" alt="" class="rp-avatar" loading="lazy">
                             <div class="rp-user-info">
-                                <a href="{{ route('profile.show', $report->user?->username) }}" target="_blank" class="rp-user-name">{{ $report->user?->name ?? 'Usuario eliminado' }}</a>
+                                <a href="{{ route('profile.show', $report->user?->username) }}" target="_blank" class="rp-user-name" rel="noopener noreferrer">{{ $report->user?->name ?? 'Usuario eliminado' }}</a>
                                 <span class="rp-user-handle">{{ '@' . ($report->user?->username ?? 'desconocido') }}</span>
                             </div>
                         </div>

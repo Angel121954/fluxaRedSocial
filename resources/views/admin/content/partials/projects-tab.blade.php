@@ -37,7 +37,7 @@
                             <span class="ct-project-title">{{ Str::limit($project->title, 50) }}</span>
                         </span>
                         @else
-                        <a href="{{ route('projects.show', $project) }}" target="_blank" class="ct-project-link">
+                        <a href="{{ route('projects.show', $project) }}" target="_blank" class="ct-project-link" rel="noopener noreferrer">
                             <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <rect x="3" y="3" width="18" height="18" rx="2" ry="2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
                                 <line x1="3" y1="9" x2="21" y2="9" />
@@ -50,7 +50,7 @@
                         <div class="ct-user">
                             <img src="{{ $project->user?->avatar_url }}" alt="" class="ct-avatar" loading="lazy">
                             <div class="ct-user-info">
-                                <a href="{{ route('profile.show', $project->user?->username) }}" target="_blank" class="ct-user-name">{{ $project->user?->name ?? 'Usuario eliminado' }}</a>
+                                <a href="{{ route('profile.show', $project->user?->username) }}" target="_blank" class="ct-user-name" rel="noopener noreferrer">{{ $project->user?->name ?? 'Usuario eliminado' }}</a>
                                 <span class="ct-user-handle">{{ '@' . ($project->user?->username ?? 'desconocido') }}</span>
                             </div>
                         </div>

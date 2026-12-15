@@ -27,14 +27,14 @@
                         <div class="rp-user">
                             <img src="{{ $report->user?->avatar_url }}" alt="" class="rp-avatar" loading="lazy">
                             <div class="rp-user-info">
-                                <a href="{{ route('profile.show', $report->user?->username) }}" target="_blank" class="rp-user-name">{{ $report->user?->name ?? 'Usuario eliminado' }}</a>
+                                <a href="{{ route('profile.show', $report->user?->username) }}" target="_blank" class="rp-user-name" rel="noopener noreferrer">{{ $report->user?->name ?? 'Usuario eliminado' }}</a>
                                 <span class="rp-user-handle">{{ '@' . ($report->user?->username ?? 'desconocido') }}</span>
                             </div>
                         </div>
                     </td>
                     <td class="rp-td">
                         @if($report->project)
-                        <a href="{{ route('projects.show', $report->project) }}" target="_blank" class="rp-project-link">
+                        <a href="{{ route('projects.show', $report->project) }}" target="_blank" class="rp-project-link" rel="noopener noreferrer">
                             <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <rect x="3" y="3" width="18" height="18" rx="2" ry="2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
                                 <line x1="3" y1="9" x2="21" y2="9" />

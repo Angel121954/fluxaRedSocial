@@ -27,7 +27,7 @@
                         <div class="rp-user">
                             <img src="{{ $report->reporter?->avatar_url }}" alt="" class="rp-avatar" loading="lazy">
                             <div class="rp-user-info">
-                                <a href="{{ route('profile.show', $report->reporter?->username) }}" target="_blank" class="rp-user-name">{{ $report->reporter?->name ?? 'Usuario eliminado' }}</a>
+                                <a href="{{ route('profile.show', $report->reporter?->username) }}" target="_blank" class="rp-user-name" rel="noopener noreferrer">{{ $report->reporter?->name ?? 'Usuario eliminado' }}</a>
                                 <span class="rp-user-handle">{{ '@' . ($report->reporter?->username ?? 'desconocido') }}</span>
                             </div>
                         </div>
@@ -36,7 +36,7 @@
                         <div class="rp-user">
                             <img src="{{ $report->reported?->avatar_url }}" alt="" class="rp-avatar" loading="lazy">
                             <div class="rp-user-info">
-                                <a href="{{ route('profile.show', $report->reported?->username) }}" target="_blank" class="rp-user-name">{{ $report->reported?->name ?? 'Usuario eliminado' }}</a>
+                                <a href="{{ route('profile.show', $report->reported?->username) }}" target="_blank" class="rp-user-name" rel="noopener noreferrer">{{ $report->reported?->name ?? 'Usuario eliminado' }}</a>
                                 <span class="rp-user-handle">{{ '@' . ($report->reported?->username ?? 'desconocido') }}</span>
                             </div>
                         </div>
