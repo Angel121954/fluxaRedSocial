@@ -172,6 +172,7 @@ Route::middleware(['auth', 'prevent-back-history'])->group(function () {
 
     Route::resource('projects', ProjectController::class)
         ->only(['store', 'edit', 'update', 'destroy'])
+        ->middleware('restrict.guest')
         ->middlewareFor(['store', 'update'], 'throttle:uploads');
 });
 
