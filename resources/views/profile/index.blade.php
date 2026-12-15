@@ -100,12 +100,12 @@
                                 <br>
                                 {{ $profile->show_email ? $user->email : '' }}
                             </p>
-                            @if($profile->website_url)
+                            @if($profile->website_url && preg_match('#^https?://#i', $profile->website_url))
                             <a
                                 href="{{ $profile->website_url }}"
                                 class="profile-url"
                                 target="_blank"
-                                rel="noopener">
+                                rel="noopener noreferrer">
                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path
                                         stroke-linecap="round"
