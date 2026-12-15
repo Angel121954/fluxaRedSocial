@@ -78,7 +78,7 @@ class NotificationController extends Controller
 
         $notification->markAsRead();
 
-        return response()->json(['message' => 'Marked as read']);
+        return response()->json(['message' => 'Notificación marcada como leída']);
     }
 
     public function markAllAsRead(): JsonResponse
@@ -87,7 +87,7 @@ class NotificationController extends Controller
             ->where('is_read', false)
             ->update(['is_read' => true, 'read_at' => now()]);
 
-        return response()->json(['message' => 'All marked as read']);
+        return response()->json(['message' => 'Todas las notificaciones marcadas como leídas']);
     }
 
     public function destroy(Notification $notification): JsonResponse
