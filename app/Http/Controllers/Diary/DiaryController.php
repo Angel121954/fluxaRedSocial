@@ -104,6 +104,8 @@ class DiaryController extends Controller
 
     public function comments(DiaryResponse $response): JsonResponse
     {
+        Gate::authorize('interact', $response);
+
         return response()->json([
             'comments' => $this->diaryService->getComments($response, Auth::user()),
         ]);
