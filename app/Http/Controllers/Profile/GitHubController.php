@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Profile;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Profile\ImportGithubRepoRequest;
 use App\Services\GitHubService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Laravel\Socialite\Facades\Socialite;
+use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirectResponse;
 
 class GitHubController extends Controller
 {
@@ -18,7 +20,7 @@ class GitHubController extends Controller
         protected GitHubService $gitHubService,
     ) {}
 
-    public function redirectToGitHub()
+    public function redirectToGitHub(): RedirectResponse|SymfonyRedirectResponse
     {
         $user = Auth::user();
 
@@ -52,12 +54,8 @@ class GitHubController extends Controller
         ]);
     }
 
-    public function importRepo(Request $request): JsonResponse
+    public function importRepo(ImportGithubRepoRequest $request): JsonResponse
     {
-        $request->validate([
-            'full_name' => ['required', 'string', 'regex:/^[\w.-]+\/[\w.-]+$/'],
-        ]);
-
         $user = Auth::user();
 
         if (! $user->github_token) {
@@ -67,15 +65,17 @@ class GitHubController extends Controller
             ], 401);
         }
 
+        $fullName = $request->string('full_name')->toString();
+
         try {
-            $result = $this->gitHubService->importRepo($user, $request->full_name);
+            $result = $this->gitHubService->importRepo($user, $fullName);
 
             $result['project']->load(['user', 'media', 'technologies']);
 
             $message = 'Proyecto importado.';
 
             if (! empty($result['skipped_techs'])) {
-                $message .= ' Tecnologías omitidas: ' . implode(', ', $result['skipped_techs']) . '.';
+                $message .= ' Tecnologías omitidas: '.implode(', ', $result['skipped_techs']).'.';
             }
 
             return response()->json([
@@ -86,7 +86,7 @@ class GitHubController extends Controller
         } catch (\Exception $e) {
             Log::error('Error al importar repo de GitHub', [
                 'user_id' => $user->id,
-                'repo' => $request->full_name,
+                'repo' => $fullName,
                 'error' => $e->getMessage(),
             ]);
 
