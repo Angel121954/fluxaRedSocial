@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Profile;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateCVSettingsRequest extends FormRequest
 {
@@ -26,7 +27,10 @@ class UpdateCVSettingsRequest extends FormRequest
             'show_education' => 'nullable|in:on,1,0,true,false',
             'allow_download' => 'nullable|in:on,1,0,true,false',
             'selected_project_ids' => 'nullable|array|max:3',
-            'selected_project_ids.*' => 'integer|exists:projects,id',
+            'selected_project_ids.*' => [
+                'integer',
+                Rule::exists('projects', 'id')->where('user_id', $this->user()->id),
+            ],
         ];
     }
 }
