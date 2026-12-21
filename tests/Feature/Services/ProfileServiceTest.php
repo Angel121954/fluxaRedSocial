@@ -129,6 +129,32 @@ describe('ProfileService', function () {
             expect($data['groupedTechnologies'][$lang]->pluck('name')->values()->all())
                 ->toBe(['Beta', 'Alpha', 'Gamma']);
         });
+
+        it('construye los metadatos de cabecera y filtra enlaces con esquemas no válidos', function () {
+            $user = profUser();
+            Profile::factory()->for($user)->create([
+                'specialty' => 'backend',
+                'intent' => 'first_job',
+                'city' => 'Bogotá',
+                'country' => 'Colombia',
+                'website_url' => 'https://www.ejemplo.com/',
+                'github_url' => 'https://github.com/ejemplo',
+                'linkedin_url' => null,
+                'twitter_url' => 'javascript:alert(1)',
+                'show_email' => true,
+            ]);
+            $user->load('profile');
+
+            $data = profService()->loadProfileData($user, $user);
+
+            expect($data['specialtyLabel'])->toBe('Backend')
+                ->and($data['intentLabel'])->toBe('Busco mi primer empleo')
+                ->and($data['locationLabel'])->toBe('Bogotá, Colombia')
+                ->and($data['websiteLabel'])->toBe('ejemplo.com')
+                ->and($data['publicEmail'])->toBe($user->email)
+                ->and($data['socialLinks'])->toHaveCount(1)
+                ->and($data['socialLinks'][0]['key'])->toBe('github');
+        });
     });
 
     describe('getTimeline', function () {
