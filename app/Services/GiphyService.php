@@ -17,7 +17,7 @@ class GiphyService
 
     public function __construct()
     {
-        $this->apiKey = config('services.giphy.api_key', '');
+        $this->apiKey = config('services.giphy.api_key') ?? '';
     }
 
     public function search(string $query, int $offset = 0): array
