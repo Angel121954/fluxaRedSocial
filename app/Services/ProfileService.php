@@ -147,6 +147,8 @@ class ProfileService
 
         $tierLabels = [1 => 'Bronce', 2 => 'Plata', 3 => 'Oro'];
 
+        $headerMeta = $this->buildHeaderMeta($user);
+
         return compact(
             'projects',
             'technologies',
@@ -165,7 +167,79 @@ class ProfileService
             'badgeCategories',
             'tierLabels',
             'favoriteTechIds',
-        ) + ['userTechnologies' => $technologies];
+        ) + $headerMeta + ['userTechnologies' => $technologies];
+    }
+
+    /**
+     * @return array{
+     *     specialtyLabel: ?string,
+     *     intentLabel: ?string,
+     *     locationLabel: ?string,
+     *     publicEmail: ?string,
+     *     websiteUrl: ?string,
+     *     websiteLabel: ?string,
+     *     socialLinks: array<int, array{key: string, label: string, url: string}>,
+     *     hasProfileDetails: bool
+     * }
+     */
+    protected function buildHeaderMeta(User $user): array
+    {
+        $profile = $user->profile;
+
+        $specialtyLabel = $profile?->specialty
+            ? (Profile::SPECIALTY_LABELS[$profile->specialty] ?? ucfirst($profile->specialty))
+            : null;
+
+        $intentLabel = $profile?->intent
+            ? (Profile::INTENTS[$profile->intent] ?? null)
+            : null;
+
+        $locationParts = array_filter([$profile?->city, $profile?->country]);
+        $locationLabel = $locationParts !== [] ? implode(', ', $locationParts) : null;
+
+        $publicEmail = ($profile?->show_email && filled($user->email))
+            ? $user->email
+            : null;
+
+        $websiteUrl = ($profile?->website_url && preg_match('#^https?://#i', $profile->website_url))
+            ? $profile->website_url
+            : null;
+        $websiteLabel = $websiteUrl
+            ? (string) preg_replace('#^https?://(www\.)?#i', '', rtrim($websiteUrl, '/'))
+            : null;
+
+        $socialCandidates = [
+            ['key' => 'github', 'label' => 'GitHub', 'url' => $profile?->github_url],
+            ['key' => 'linkedin', 'label' => 'LinkedIn', 'url' => $profile?->linkedin_url],
+            ['key' => 'twitter', 'label' => 'X / Twitter', 'url' => $profile?->twitter_url],
+        ];
+
+        $socialLinks = [];
+        foreach ($socialCandidates as $candidate) {
+            if ($candidate['url'] && preg_match('#^https?://#i', $candidate['url'])) {
+                $socialLinks[] = [
+                    'key' => $candidate['key'],
+                    'label' => $candidate['label'],
+                    'url' => $candidate['url'],
+                ];
+            }
+        }
+
+        $hasProfileDetails = $locationLabel !== null
+            || $websiteUrl !== null
+            || $publicEmail !== null
+            || $socialLinks !== [];
+
+        return compact(
+            'specialtyLabel',
+            'intentLabel',
+            'locationLabel',
+            'publicEmail',
+            'websiteUrl',
+            'websiteLabel',
+            'socialLinks',
+            'hasProfileDetails',
+        );
     }
 
     public function updateAvatar(int $userId, UploadedFile $file): string
