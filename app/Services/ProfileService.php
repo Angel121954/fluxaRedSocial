@@ -101,27 +101,39 @@ class ProfileService
         $hasCareerData = $workExperiences->isNotEmpty()
             || $educations->isNotEmpty()
             || $credentials->isNotEmpty();
+        $careerCount = $workExperiences->count() + $educations->count() + $credentials->count();
 
         $favoriteProjects = collect();
         if ($showFavorites) {
             $favoriteProjects = $user->bookmarkedProjects()
                 ->when(! $isOwner, fn ($q) => $q->where('projects.privacy', 'public'))
+                ->withCount(['media', 'likes', 'comments'])
                 ->get();
 
             $projectsById = $projects->keyBy('id');
 
-            $favoriteProjects->each(function ($project) use ($projectsById) {
+            $favoriteProjects->each(function ($project) use ($projectsById, $user) {
                 if ($existing = $projectsById->get($project->id)) {
+                    $existing->user?->setRelation('profile', $user->profile);
                     $project->setRelation('user', $existing->user);
                     $project->setRelation('media', $existing->media);
                     $project->setRelation('technologies', $existing->technologies);
+                    $project->setRelation('likes', $existing->likes);
+                    $project->setRelation('bookmarks', $existing->bookmarks);
                 }
             });
 
             $needsLoad = $favoriteProjects->reject(fn ($p) => $projectsById->has($p->id));
 
             if ($needsLoad->isNotEmpty()) {
-                $needsLoad->load(['user', 'media', 'technologies']);
+                $needsLoad->load([
+                    'user:id,username,name',
+                    'user.profile:id,user_id,avatar',
+                    'media',
+                    'technologies',
+                    'likes' => fn ($q) => $q->where('user_id', $viewerId),
+                    'bookmarks' => fn ($q) => $q->where('user_id', $viewerId),
+                ]);
             }
         }
 
@@ -157,6 +169,7 @@ class ProfileService
             'educations',
             'credentials',
             'hasCareerData',
+            'careerCount',
             'favoriteProjects',
             'badges',
             'allBadges',
