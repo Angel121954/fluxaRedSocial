@@ -1,4 +1,4 @@
-@props(['project'])
+@props(['project', 'showAuthor' => false])
 
 @php
 $timeAgo = $project->created_at?->diffForHumans() ?? '';
@@ -11,14 +11,14 @@ $coverUrl = null;
 if ($firstMedia) {
     $cloud = config('cloudinary.cloud_name');
     $coverUrl = $firstMedia->public_id
-        ? "https://res.cloudinary.com/{$cloud}/image/upload/c_fill,g_auto,q_auto:good,f_auto,w_600,h_500/{$firstMedia->public_id}"
+        ? "https://res.cloudinary.com/{$cloud}/image/upload/c_fill,g_auto,q_auto:good,f_auto,w_600,h_400/{$firstMedia->public_id}"
         : $firstMedia->media_url;
 }
 @endphp
 
 <div class="msn-card" data-project-id="{{ $project->id }}">
-    @if($coverUrl)
     <a href="{{ route('projects.show', $project) }}" class="msn-card-img-link">
+        @if($coverUrl)
         <div class="msn-card-img-wrap">
             <img
                 src="{{ $coverUrl }}"
@@ -26,16 +26,29 @@ if ($firstMedia) {
                 class="msn-card-img"
                 loading="lazy" />
         </div>
+        @else
+        <div class="msn-card-img-placeholder">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+            </svg>
+        </div>
+        @endif
     </a>
-    @else
-    <div class="msn-card-img-placeholder">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
-        </svg>
-    </div>
-    @endif
 
     <div class="msn-card-body">
+        @if($showAuthor && $project->user)
+        <a href="{{ route('profile.show', $project->user->username) }}" class="msn-card-author">
+            <img
+                src="{{ $project->user->avatar_url }}"
+                alt=""
+                class="msn-card-author__avatar"
+                loading="lazy"
+                width="18"
+                height="18" />
+            <span class="msn-card-author__name">{{ $project->user->name }}</span>
+            <span class="msn-card-author__handle">&#64;{{ $project->user->username }}</span>
+        </a>
+        @endif
         <div class="msn-card-header">
             <a href="{{ route('projects.show', $project) }}" class="msn-card-title-link">
                 <h3 class="msn-card-title">{{ $project->title }}</h3>

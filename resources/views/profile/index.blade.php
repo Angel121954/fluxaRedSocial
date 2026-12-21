@@ -504,36 +504,20 @@
     {{-- Panel: Favoritos --}}
     @if($isOwner || $profile->show_favorites)
     <div class="content" id="panel-favorites" data-panel="favorites" role="tabpanel" aria-labelledby="tab-favorites" hidden>
-        @if(isset($favoriteProjects) && $favoriteProjects->count() > 0)
-        @foreach($favoriteProjects as $project)
-        <a href="{{ route('projects.show', $project) }}">
-            <div class="p-card">
-                <div class="card-head">
-                    <h3 class="card-title">{{ $project->title }}</h3>
-                </div>
-                @if($project->content)
-                <p class="card-desc">{{ $project->content }}</p>
-                @endif
-                @if($project->technologies->isNotEmpty())
-                <div class="tech-row">
-                    @foreach($project->technologies as $tech)
-                    <span class="t-tag">{{ $tech->name }}</span>
-                    @endforeach
-                </div>
-                @endif
+        <div class="projects-grid">
+            @forelse($favoriteProjects ?? [] as $project)
+            <x-project-card-masonry :project="$project" :show-author="true" />
+            @empty
+            @if($isOwner)
+            <div class="empty-state-wrap">
+                <p class="empty-state">No has guardado proyectos favoritos aún.</p>
+                <a href="{{ route('explore.trending') }}" class="empty-state-cta">Explorar proyectos</a>
             </div>
-        </a>
-        @endforeach
-        @else
-        @if($isOwner)
-        <div class="empty-state-wrap">
-            <p class="empty-state">No has guardado proyectos favoritos aún.</p>
-            <a href="{{ route('explore.trending') }}" class="empty-state-cta">Explorar proyectos</a>
+            @else
+            <p class="empty-state">Este usuario aún no tiene proyectos favoritos.</p>
+            @endif
+            @endforelse
         </div>
-        @else
-        <p class="empty-state">Este usuario aún no tiene proyectos favoritos.</p>
-        @endif
-        @endif
     </div>
     @endif
     <!-- end content -->
