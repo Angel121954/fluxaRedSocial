@@ -2,13 +2,16 @@
 
 declare(strict_types=1);
 
+use App\Exceptions\ContentModerationException;
 use App\Models\Credential;
 use App\Models\Education;
 use App\Models\Profile;
 use App\Models\Technology;
 use App\Models\User;
 use App\Models\WorkExperience;
+use App\Services\CloudinaryService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 
 uses(RefreshDatabase::class);
 
@@ -208,5 +211,172 @@ describe('Certificaciones del perfil', function () {
             ->get(route('profile.show', $owner->username))
             ->assertOk()
             ->assertDontSee('Trayectoria');
+    });
+});
+
+describe('Imágenes de certificaciones', function () {
+    it('sube una imagen a Cloudinary al crear una certificación', function () {
+        $user = credentialTestUser();
+
+        $this->mock(CloudinaryService::class, function ($mock): void {
+            $mock->shouldReceive('uploadCredentialImage')
+                ->once()
+                ->andReturn([
+                    'secure_url' => 'https://res.cloudinary.com/fluxa/image/upload/v1/fluxa/credentials/diploma.jpg',
+                    'public_id' => 'fluxa/credentials/diploma',
+                ]);
+        });
+
+        $this->actingAs($user)
+            ->post(route('credentials.store'), validCredentialPayload([
+                'image' => UploadedFile::fake()->image('diploma.jpg'),
+            ]))
+            ->assertRedirect(route('credentials.index'));
+
+        $this->assertDatabaseHas('credentials', [
+            'user_id' => $user->id,
+            'image_url' => 'https://res.cloudinary.com/fluxa/image/upload/v1/fluxa/credentials/diploma.jpg',
+            'image_public_id' => 'fluxa/credentials/diploma',
+        ]);
+    });
+
+    it('rechaza una imagen con formato no permitido', function () {
+        $user = credentialTestUser();
+
+        $this->actingAs($user)
+            ->post(route('credentials.store'), validCredentialPayload([
+                'image' => UploadedFile::fake()->create('documento.pdf', 100, 'application/pdf'),
+            ]))
+            ->assertSessionHasErrors('image');
+
+        expect(Credential::count())->toBe(0);
+    });
+
+    it('no crea la certificación si la imagen es rechazada por moderación', function () {
+        $user = credentialTestUser();
+
+        $this->mock(CloudinaryService::class, function ($mock): void {
+            $mock->shouldReceive('uploadCredentialImage')
+                ->once()
+                ->andThrow(new ContentModerationException);
+        });
+
+        $this->actingAs($user)
+            ->post(route('credentials.store'), validCredentialPayload([
+                'image' => UploadedFile::fake()->image('diploma.jpg'),
+            ]))
+            ->assertSessionHasErrors('image');
+
+        expect(Credential::count())->toBe(0);
+    });
+
+    it('reemplaza la imagen al actualizar y elimina la anterior de Cloudinary', function () {
+        $owner = credentialTestUser();
+        $credential = Credential::create(validCredentialPayload([
+            'user_id' => $owner->id,
+            'image_url' => 'https://res.cloudinary.com/fluxa/image/upload/v1/fluxa/credentials/anterior.jpg',
+            'image_public_id' => 'fluxa/credentials/anterior',
+        ]));
+
+        $this->mock(CloudinaryService::class, function ($mock): void {
+            $mock->shouldReceive('uploadCredentialImage')
+                ->once()
+                ->andReturn([
+                    'secure_url' => 'https://res.cloudinary.com/fluxa/image/upload/v2/fluxa/credentials/nueva.jpg',
+                    'public_id' => 'fluxa/credentials/nueva',
+                ]);
+            $mock->shouldReceive('delete')
+                ->once()
+                ->with('fluxa/credentials/anterior', 'image')
+                ->andReturn(true);
+        });
+
+        $this->actingAs($owner)
+            ->put(route('credentials.update', $credential), validCredentialPayload([
+                'image' => UploadedFile::fake()->image('nueva.jpg'),
+            ]))
+            ->assertRedirect(route('credentials.index'));
+
+        $this->assertDatabaseHas('credentials', [
+            'id' => $credential->id,
+            'image_url' => 'https://res.cloudinary.com/fluxa/image/upload/v2/fluxa/credentials/nueva.jpg',
+            'image_public_id' => 'fluxa/credentials/nueva',
+        ]);
+    });
+
+    it('elimina la imagen de Cloudinary cuando se marca quitar imagen', function () {
+        $owner = credentialTestUser();
+        $credential = Credential::create(validCredentialPayload([
+            'user_id' => $owner->id,
+            'image_url' => 'https://res.cloudinary.com/fluxa/image/upload/v1/fluxa/credentials/anterior.jpg',
+            'image_public_id' => 'fluxa/credentials/anterior',
+        ]));
+
+        $this->mock(CloudinaryService::class, function ($mock): void {
+            $mock->shouldReceive('delete')
+                ->once()
+                ->with('fluxa/credentials/anterior', 'image')
+                ->andReturn(true);
+        });
+
+        $this->actingAs($owner)
+            ->put(route('credentials.update', $credential), validCredentialPayload([
+                'remove_image' => '1',
+            ]))
+            ->assertRedirect(route('credentials.index'));
+
+        $this->assertDatabaseHas('credentials', [
+            'id' => $credential->id,
+            'image_url' => null,
+            'image_public_id' => null,
+        ]);
+    });
+
+    it('elimina la imagen de Cloudinary al borrar la certificación', function () {
+        $owner = credentialTestUser();
+        $credential = Credential::create(validCredentialPayload([
+            'user_id' => $owner->id,
+            'image_url' => 'https://res.cloudinary.com/fluxa/image/upload/v1/fluxa/credentials/diploma.jpg',
+            'image_public_id' => 'fluxa/credentials/diploma',
+        ]));
+
+        $this->mock(CloudinaryService::class, function ($mock): void {
+            $mock->shouldReceive('delete')
+                ->once()
+                ->with('fluxa/credentials/diploma', 'image')
+                ->andReturn(true);
+        });
+
+        $this->actingAs($owner)
+            ->delete(route('credentials.destroy', $credential))
+            ->assertRedirect(route('credentials.index'));
+
+        $this->assertDatabaseMissing('credentials', ['id' => $credential->id]);
+    });
+
+    it('muestra la imagen solo en certificaciones públicas del perfil', function () {
+        $owner = credentialTestUser();
+        $viewer = credentialTestUser();
+
+        Credential::create(validCredentialPayload([
+            'user_id' => $owner->id,
+            'title' => 'Certificación con imagen pública',
+            'privacy' => 'public',
+            'image_url' => 'https://res.cloudinary.com/fluxa/image/upload/v1/fluxa/credentials/publica.jpg',
+            'image_public_id' => 'fluxa/credentials/publica',
+        ]));
+        Credential::create(validCredentialPayload([
+            'user_id' => $owner->id,
+            'title' => 'Certificación con imagen privada',
+            'privacy' => 'private',
+            'image_url' => 'https://res.cloudinary.com/fluxa/image/upload/v1/fluxa/credentials/privada.jpg',
+            'image_public_id' => 'fluxa/credentials/privada',
+        ]));
+
+        $this->actingAs($viewer)
+            ->get(route('profile.show', $owner->username))
+            ->assertOk()
+            ->assertSee('https://res.cloudinary.com/fluxa/image/upload/v1/fluxa/credentials/publica.jpg')
+            ->assertDontSee('https://res.cloudinary.com/fluxa/image/upload/v1/fluxa/credentials/privada.jpg');
     });
 });

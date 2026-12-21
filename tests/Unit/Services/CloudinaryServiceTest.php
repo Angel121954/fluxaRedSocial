@@ -96,6 +96,27 @@ describe('CloudinaryService', function () {
         });
     });
 
+    describe('uploadCredentialImage', function () {
+        it('configura carpeta, transformación y moderación para certificaciones', function () {
+            config(['cloudinary.moderation' => 'aws_rek']);
+
+            $captured = null;
+            [$service] = cloudServiceMock(function ($file, $options) use (&$captured) {
+                $captured = $options;
+
+                return cloudUploaResult();
+            });
+
+            $service->uploadCredentialImage(UploadedFile::fake()->image('diploma.jpg'));
+
+            expect($captured['folder'])->toBe('fluxa/credentials')
+                ->and($captured['resource_type'])->toBe('image')
+                ->and($captured['transformation']['width'])->toBe(1600)
+                ->and($captured['transformation']['crop'])->toBe('limit')
+                ->and($captured['moderation'])->toBe('aws_rek');
+        });
+    });
+
     describe('uploadProjectMedia', function () {
         it('usa resource_type image para imágenes', function () {
             $captured = null;
