@@ -56,6 +56,22 @@
         max-width: 100%;
     }
 
+    .handle-row,
+    .profile-details,
+    .profile-socials {
+        justify-content: center;
+    }
+
+    .profile-social-link {
+        width: 40px;
+        height: 40px;
+    }
+
+    .profile-social-link svg {
+        width: 17px;
+        height: 17px;
+    }
+
     .stats-row {
         justify-content: center;
         flex-wrap: wrap;
