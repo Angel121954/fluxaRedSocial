@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Vite;
 use Symfony\Component\HttpFoundation\Response;
 
 class AddSecurityHeaders
@@ -43,10 +44,46 @@ class AddSecurityHeaders
             'connect-src' => "'self' wss: https:",
         ];
 
+        $viteOrigin = $this->viteDevOrigin();
+
+        if ($viteOrigin !== null) {
+            $directives['script-src'] .= ' '.$viteOrigin;
+            $directives['style-src'] .= ' '.$viteOrigin;
+            $directives['img-src'] .= ' '.$viteOrigin;
+            $directives['media-src'] .= ' '.$viteOrigin;
+            $directives['font-src'] .= ' '.$viteOrigin;
+            $directives['connect-src'] .= ' '.$viteOrigin.' '.$this->websocketOrigin($viteOrigin);
+        }
+
         return implode('; ', array_map(
             static fn (string $directive, string $value): string => "{$directive} {$value}",
             array_keys($directives),
             $directives,
         ));
+    }
+
+    private function viteDevOrigin(): ?string
+    {
+        if (! app()->environment('local') || ! Vite::isRunningHot()) {
+            return null;
+        }
+
+        $hotUrl = trim((string) file_get_contents(Vite::hotFile()));
+        $parts = parse_url($hotUrl);
+
+        if (! is_array($parts) || empty($parts['host']) || ! in_array($parts['scheme'] ?? null, ['http', 'https'], true)) {
+            return null;
+        }
+
+        return $parts['scheme'].'://'.$parts['host'].(isset($parts['port']) ? ':'.$parts['port'] : '');
+    }
+
+    private function websocketOrigin(string $origin): string
+    {
+        if (str_starts_with($origin, 'https://')) {
+            return 'wss://'.substr($origin, 8);
+        }
+
+        return 'ws://'.substr($origin, 7);
     }
 }
