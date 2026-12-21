@@ -91,6 +91,7 @@ class ProfileService
                 'expires_at',
                 'credential_id',
                 'credential_url',
+                'image_url',
                 'description',
                 'privacy',
             )

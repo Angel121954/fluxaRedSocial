@@ -18,6 +18,8 @@ class Credential extends Model
         'expires_at',
         'credential_id',
         'credential_url',
+        'image_url',
+        'image_public_id',
         'description',
         'privacy',
     ];

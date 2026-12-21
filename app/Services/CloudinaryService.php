@@ -80,6 +80,19 @@ class CloudinaryService
         ], $this->moderationOptions()));
     }
 
+    public function uploadCredentialImage(UploadedFile $file): array
+    {
+        return $this->upload($file, 'fluxa/credentials', null, array_merge([
+            'resource_type' => 'image',
+            'transformation' => [
+                'width' => 1600,
+                'crop' => 'limit',
+                'quality' => 'auto:best',
+                'fetch_format' => 'auto',
+            ],
+        ], $this->moderationOptions()));
+    }
+
     public function uploadFromUrl(string $url, string $folder, ?string $publicId = null, array $options = []): array
     {
         $uploadOptions = array_merge([

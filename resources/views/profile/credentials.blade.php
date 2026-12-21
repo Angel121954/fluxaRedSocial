@@ -11,7 +11,8 @@
         <h1 class="page-title">Certificaciones</h1>
         <p class="page-subtitle">Agrega certificaciones, cursos y credenciales que respalden tu perfil profesional.</p>
         <p class="form-hint career-privacy-note">
-            Publica solo datos y enlaces de verificación. No subas documentos con firmas ni información confidencial.
+            Puedes adjuntar una imagen de tu certificado. Se mostrará con la misma visibilidad que la certificación:
+            evita subir documentos con firmas de terceros o información confidencial.
         </p>
 
         <div class="we-add-wrapper">
@@ -59,6 +60,7 @@
                             data-expires="{{ $credential->expires_at?->format('Y-m-d') ?? '' }}"
                             data-credential-id="{{ $credential->credential_id ?? '' }}"
                             data-credential-url="{{ $credential->credential_url ?? '' }}"
+                            data-image="{{ $credential->image_url ?? '' }}"
                             data-description="{{ $credential->description ?? '' }}"
                             data-privacy="{{ $credential->privacy }}"
                             aria-label="Editar certificación">
@@ -84,6 +86,15 @@
                         </form>
                     </div>
                 </div>
+
+                @if($credential->image_url)
+                <a href="{{ $credential->image_url }}" class="career-card__media"
+                    target="_blank" rel="noopener noreferrer"
+                    aria-label="Ver imagen de {{ $credential->title }}">
+                    <img src="{{ $credential->image_url }}" alt="Imagen de la certificación {{ $credential->title }}"
+                        class="career-card__image" loading="lazy">
+                </a>
+                @endif
 
                 @if($credential->description)
                 <div class="career-card__divider"></div>
@@ -139,7 +150,7 @@
         </div>
 
         <div class="we-modal__body">
-            <form id="credForm" method="POST" action="{{ route('credentials.store') }}">
+            <form id="credForm" method="POST" action="{{ route('credentials.store') }}" enctype="multipart/form-data">
                 @csrf
                 <input type="hidden" name="_method" id="credFormMethod" value="POST">
 
@@ -190,6 +201,28 @@
                             value="{{ old('credential_url') }}" placeholder="https://..." maxlength="255" />
                     </x-form-group>
                 </div>
+
+                <x-form-group name="image" label="Imagen del certificado"
+                    hint="Opcional. JPG, PNG o WebP (máx. 5 MB). Evita exponer firmas o datos personales de terceros.">
+                    <div class="cred-upload">
+                        <input type="hidden" name="remove_image" id="input-remove_image" value="0" />
+                        <input type="file" name="image" id="input-image" class="cred-upload__input"
+                            accept="image/jpeg,image/png,image/webp" />
+                        <label for="input-image" class="cred-upload__trigger">
+                            <svg class="cred-upload__icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                            </svg>
+                            <span>Elegir imagen</span>
+                        </label>
+                        <span class="cred-upload__file" id="credImageName" aria-live="polite">Sin imagen seleccionada</span>
+                        <div class="cred-upload__preview" id="credImagePreview" hidden>
+                            <img src="" alt="Vista previa de la imagen del certificado" id="credImagePreviewImg" />
+                        </div>
+                        <button type="button" class="cred-upload__remove" id="btnRemoveImage" hidden>Quitar imagen</button>
+                    </div>
+                </x-form-group>
 
                 <x-form-group name="description" label="Descripción" hint="Opcional. Describe brevemente qué acredita.">
                     <textarea name="description" class="form-input we-textarea" id="input-description"

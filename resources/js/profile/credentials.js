@@ -14,7 +14,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalSubtitle = backdrop.querySelector('.we-modal__subtitle');
     const textarea = document.getElementById('input-description');
     const charCount = document.getElementById('charCountDesc');
+    const fileInput = document.getElementById('input-image');
+    const removeImageInput = document.getElementById('input-remove_image');
+    const imagePreview = document.getElementById('credImagePreview');
+    const imagePreviewImg = document.getElementById('credImagePreviewImg');
+    const btnRemoveImage = document.getElementById('btnRemoveImage');
+    const fileName = document.getElementById('credImageName');
     const baseAction = form?.getAttribute('action') ?? '';
+    let previewObjectUrl = null;
 
     document.getElementById('btnOpenModal')?.addEventListener('click', () => {
         resetForm();
@@ -38,6 +45,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     textarea?.addEventListener('input', updateCharCount);
 
+    fileInput?.addEventListener('change', () => {
+        const file = fileInput.files?.[0];
+        if (!file) return;
+
+        if (removeImageInput) removeImageInput.value = '0';
+        setFileLabel(file.name, true);
+        showImagePreview(URL.createObjectURL(file), true);
+    });
+
+    btnRemoveImage?.addEventListener('click', () => {
+        if (fileInput) fileInput.value = '';
+        if (removeImageInput) removeImageInput.value = '1';
+        setFileLabel('Sin imagen seleccionada', false);
+        showImagePreview('');
+    });
+
     document.querySelectorAll('.btnEdit').forEach(button => {
         button.addEventListener('click', () => {
             const data = button.dataset;
@@ -50,6 +73,9 @@ document.addEventListener('DOMContentLoaded', () => {
             setValue('input-credential_id', data.credentialId);
             setValue('input-credential_url', data.credentialUrl);
             setValue('input-description', data.description);
+            if (removeImageInput) removeImageInput.value = '0';
+            setFileLabel(data.image ? 'Imagen actual' : 'Sin imagen seleccionada', Boolean(data.image));
+            showImagePreview(data.image ?? '');
 
             if (formMethod) formMethod.value = 'PUT';
             if (form) form.action = baseAction.replace(/\/?$/, '') + '/' + data.id;
@@ -95,6 +121,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function closeModal() {
         backdrop.classList.remove('is-open');
         unlockBodyScroll();
+        resetForm();
     }
 
     function resetForm() {
@@ -102,7 +129,39 @@ document.addEventListener('DOMContentLoaded', () => {
         form.reset();
         setValue('input-type', 'certification');
         setValue('input-privacy', 'public');
+        if (removeImageInput) removeImageInput.value = '0';
+        setFileLabel('Sin imagen seleccionada', false);
+        showImagePreview('');
         updateCharCount();
+    }
+
+    function setFileLabel(text, selected = false) {
+        if (!fileName) return;
+        fileName.textContent = text;
+        fileName.classList.toggle('is-selected', selected);
+    }
+
+    function showImagePreview(url, isLocal = false) {
+        releasePreviewUrl();
+
+        if (!url) {
+            imagePreview?.setAttribute('hidden', '');
+            imagePreviewImg?.removeAttribute('src');
+            btnRemoveImage?.setAttribute('hidden', '');
+            return;
+        }
+
+        if (isLocal) previewObjectUrl = url;
+        if (imagePreviewImg) imagePreviewImg.src = url;
+        imagePreview?.removeAttribute('hidden');
+        btnRemoveImage?.removeAttribute('hidden');
+    }
+
+    function releasePreviewUrl() {
+        if (previewObjectUrl) {
+            URL.revokeObjectURL(previewObjectUrl);
+            previewObjectUrl = null;
+        }
     }
 
     function updateCharCount() {

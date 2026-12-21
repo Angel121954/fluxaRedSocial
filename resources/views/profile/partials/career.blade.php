@@ -132,6 +132,15 @@
                 </p>
             </div>
 
+            @if($credential->image_url)
+            <a href="{{ $credential->image_url }}" class="career-card__media"
+                target="_blank" rel="noopener noreferrer"
+                aria-label="Ver imagen de {{ $credential->title }}">
+                <img src="{{ $credential->image_url }}" alt="Imagen de la certificación {{ $credential->title }}"
+                    class="career-card__image" loading="lazy">
+            </a>
+            @endif
+
             @if($credential->description)
             <p class="career-card__desc">{{ $credential->description }}</p>
             @endif

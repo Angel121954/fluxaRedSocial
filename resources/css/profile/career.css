@@ -187,6 +187,125 @@
     text-decoration: underline;
 }
 
+/* ─── Imagen del certificado ─────────────────────────────── */
+
+.career-card__media {
+    display: block;
+    margin-top: 0.875rem;
+    width: 100%;
+    max-width: 460px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    overflow: hidden;
+    transition: border-color 0.15s;
+}
+
+.career-card__media:hover {
+    border-color: var(--border-strong);
+}
+
+.career-card__image {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.cred-upload {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.cred-upload__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.cred-upload__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.875rem;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    color: var(--ink-700);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.cred-upload__trigger:hover {
+    background: var(--bg-subtle);
+    border-color: var(--ink-300);
+}
+
+.cred-upload__input:focus-visible + .cred-upload__trigger {
+    border-color: var(--accent-text);
+    box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.cred-upload__icon {
+    width: 16px;
+    height: 16px;
+    color: var(--accent-text);
+    flex-shrink: 0;
+}
+
+.cred-upload__file {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--text-sm);
+    color: var(--ink-400);
+}
+
+.cred-upload__file.is-selected {
+    color: var(--ink-600);
+    font-weight: 500;
+}
+
+.cred-upload__preview {
+    width: 100%;
+    max-width: 360px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    overflow: hidden;
+}
+
+.cred-upload__preview img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.cred-upload__remove {
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--danger-text);
+    cursor: pointer;
+}
+
+.cred-upload__remove:hover {
+    text-decoration: underline;
+}
+
 /* ─── Badges ─────────────────────────────────────────────── */
 
 .career-badge {

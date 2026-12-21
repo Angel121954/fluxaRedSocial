@@ -4,16 +4,22 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Profile;
 
+use App\Exceptions\ContentModerationException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Profile\StoreCredentialRequest;
 use App\Http\Requests\Profile\UpdateCredentialRequest;
 use App\Models\Credential;
+use App\Services\CredentialService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 
 class CredentialController extends Controller
 {
+    public function __construct(
+        protected CredentialService $credentialService,
+    ) {}
+
     public function index(): View
     {
         $credentials = Credential::where('user_id', Auth::id())
@@ -37,9 +43,19 @@ class CredentialController extends Controller
         }
 
         $validated = $request->validated();
-        $validated['user_id'] = Auth::id();
+        unset($validated['image']);
 
-        Credential::create($validated);
+        try {
+            $this->credentialService->create(
+                $validated,
+                (int) Auth::id(),
+                $request->file('image'),
+            );
+        } catch (ContentModerationException $e) {
+            return back()
+                ->withInput()
+                ->withErrors(['image' => $e->getMessage()]);
+        }
 
         return redirect()->route('credentials.index')
             ->with('success', 'Certificación agregada correctamente.');
@@ -49,7 +65,21 @@ class CredentialController extends Controller
     {
         $this->authorize('update', $credential);
 
-        $credential->update($request->validated());
+        $validated = $request->validated();
+        unset($validated['image'], $validated['remove_image']);
+
+        try {
+            $this->credentialService->update(
+                $credential,
+                $validated,
+                $request->file('image'),
+                $request->boolean('remove_image'),
+            );
+        } catch (ContentModerationException $e) {
+            return back()
+                ->withInput()
+                ->withErrors(['image' => $e->getMessage()]);
+        }
 
         return redirect()->route('credentials.index')
             ->with('success', 'Certificación actualizada correctamente.');
@@ -59,7 +89,7 @@ class CredentialController extends Controller
     {
         $this->authorize('delete', $credential);
 
-        $credential->delete();
+        $this->credentialService->delete($credential);
 
         return redirect()->route('credentials.index')
             ->with('success', 'Certificación eliminada correctamente.');
