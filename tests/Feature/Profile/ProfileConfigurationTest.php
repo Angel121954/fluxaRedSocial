@@ -11,7 +11,13 @@ uses(RefreshDatabase::class);
 function profileConfigurationUser(): User
 {
     $user = User::factory()->create(['onboarding_completed' => true]);
-    Profile::factory()->for($user)->create(['visibility' => 'public']);
+    Profile::factory()->for($user)->create([
+        'visibility' => 'public',
+        'website_url' => null,
+        'github_url' => null,
+        'twitter_url' => null,
+        'linkedin_url' => null,
+    ]);
 
     return $user;
 }
