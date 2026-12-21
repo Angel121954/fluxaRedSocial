@@ -108,6 +108,57 @@
     transform: translateY(0);
 }
 
+/* ─── Loading state al subir avatar ─── */
+.avatar-wrap.loading {
+    cursor: wait;
+}
+
+.avatar-wrap.loading .avatar-img {
+    opacity: 0.45;
+    transition: opacity 0.2s ease-out;
+}
+
+.avatar-wrap.loading .avatar-overlay {
+    opacity: 0 !important;
+    pointer-events: none;
+}
+
+.avatar-wrap.loading::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--overlay);
+    z-index: 11;
+}
+
+.avatar-wrap.loading::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 24px;
+    height: 24px;
+    margin-top: -12px;
+    margin-left: -12px;
+    border-radius: 50%;
+    border: 2.5px solid rgba(255, 255, 255, 0.35);
+    border-top-color: var(--accent);
+    animation: avatar-spin 0.7s linear infinite;
+    z-index: 12;
+}
+
+@keyframes avatar-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .avatar-wrap.loading::after {
+        animation-duration: 1.5s;
+    }
+}
+
 .av-btn {
     background: none;
     border: none;
