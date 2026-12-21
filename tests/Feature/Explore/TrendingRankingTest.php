@@ -45,6 +45,32 @@ describe('Ranking de tendencias', function () {
             ->assertSeeInOrder(['Proyecto reciente', 'Proyecto antiguo']);
     });
 
+    it('prioriza un proyecto recién creado sin interacciones sobre uno antiguo con pocas', function () {
+        $viewer = trendingViewer();
+        $author = User::factory()->create();
+
+        $old = Project::factory()->public()->for($author)->create([
+            'title' => 'Proyecto antiguo con pocas interacciones',
+            'likes_count' => 2,
+            'comments_count' => 0,
+        ]);
+        ageProject($old, 30);
+
+        Project::factory()->public()->for($author)->create([
+            'title' => 'Proyecto recién creado sin interacciones',
+            'likes_count' => 0,
+            'comments_count' => 0,
+        ]);
+
+        $this->actingAs($viewer)
+            ->get(route('explore.trending'))
+            ->assertOk()
+            ->assertSeeInOrder([
+                'Proyecto recién creado sin interacciones',
+                'Proyecto antiguo con pocas interacciones',
+            ]);
+    });
+
     it('excluye proyectos de usuarios baneados', function () {
         $viewer = trendingViewer();
         $banned = User::factory()->create(['status' => 'banned']);
