@@ -149,7 +149,7 @@ class Project extends Model
     {
         return $query
             ->withCount('skillEndorsements')
-            ->orderByRaw('((projects.likes_count + projects.comments_count * 2 + skill_endorsements_count * 3) / POW(TIMESTAMPDIFF(HOUR, projects.created_at, NOW()) + 2, 1.5)) DESC')
+            ->orderByRaw('((projects.likes_count + projects.comments_count * 2 + skill_endorsements_count * 3 + 1) / POW(TIMESTAMPDIFF(HOUR, projects.created_at, NOW()) + 2, 1.5)) DESC')
             ->orderByDesc('projects.created_at');
     }
 
