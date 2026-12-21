@@ -368,46 +368,78 @@
         'badge' => 'Insignia',
         ]; @endphp
 
-        <div class="activity-feed">
+        <div class="activity-feed{{ $timeline->isNotEmpty() ? ' activity-feed--timeline' : '' }}">
             @forelse ($timeline as $entry)
             @php $type = $entry['type']; $data = $entry['data']; @endphp
-            <div class="act-card">
-                <div class="act-head">
-                    <span class="act-tag">{{ $typeLabels[$type] }}</span>
-                    <span class="act-time">{{ $entry['date']->diffForHumans() }}</span>
+            <article class="act-item">
+                <div class="act-node act-node--{{ $type }}" aria-hidden="true">
+                    @if($type === 'project')
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                    </svg>
+                    @elseif($type === 'work')
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                    @elseif($type === 'education')
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" />
+                    </svg>
+                    @else
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                    </svg>
+                    @endif
                 </div>
 
-                @switch($type)
-                @case('project')
-                @if($data->privacy === 'public' || $isOwner || (Auth::check() && Auth::user()->can('view', $data)))
-                <a href="{{ route('projects.show', $data) }}" class="act-title act-title--link">{{ $data->title }}</a>
-                @else
-                <strong class="act-title">{{ $data->title }}</strong>
-                @endif
-                @if($data->content)
-                <p class="act-desc">{{ Str::limit($data->content, 120) }}</p>
-                @endif
-                @break
+                <div class="act-card">
+                    <div class="act-head">
+                        <span class="act-tag act-tag--{{ $type }}">{{ $typeLabels[$type] }}</span>
+                        <span class="act-time">{{ $entry['date']->diffForHumans() }}</span>
+                    </div>
 
-                @case('work')
-                <strong class="act-title">{{ $data->position }}</strong>
-                <span class="act-sub">{{ $data->company }}</span>
-                @if(isset($data->type) && $data->type !== 'formal')
-                <span class="act-tag act-tag--sm">{{ \App\Models\WorkExperience::TYPES[$data->type] ?? $data->type }}</span>
-                @endif
-                @break
+                    @switch($type)
+                    @case('project')
+                    @if($data->privacy === 'public' || $isOwner)
+                    <a href="{{ route('projects.show', $data) }}" class="act-title act-title--link">{{ $data->title }}</a>
+                    @else
+                    <strong class="act-title">{{ $data->title }}</strong>
+                    @endif
+                    @if($data->content)
+                    <p class="act-desc">{{ Str::limit($data->content, 140) }}</p>
+                    @endif
+                    @if($data->technologies && $data->technologies->isNotEmpty())
+                    <div class="act-techs">
+                        @foreach($data->technologies->take(3) as $tech)
+                        <span class="act-chip">{{ $tech->name }}</span>
+                        @endforeach
+                        @if($data->technologies->count() > 3)
+                        <span class="act-chip act-chip--more">+{{ $data->technologies->count() - 3 }}</span>
+                        @endif
+                    </div>
+                    @endif
+                    @break
 
-                @case('education')
-                <strong class="act-title">{{ $data->degree ?: 'Estudios' }}</strong>
-                <span class="act-sub">{{ $data->institution }}</span>
-                @break
+                    @case('work')
+                    <strong class="act-title">{{ $data->position }}</strong>
+                    <span class="act-sub">{{ $data->company }}</span>
+                    @if(isset($data->type) && $data->type !== 'formal')
+                    <span class="act-meta-badge">{{ \App\Models\WorkExperience::TYPES[$data->type] ?? $data->type }}</span>
+                    @endif
+                    @break
 
-                @case('badge')
-                <strong class="act-title">{{ $data->name }}</strong>
-                <span class="act-sub">{{ $data->description }}</span>
-                @break
-                @endswitch
-            </div>
+                    @case('education')
+                    <strong class="act-title">{{ $data->degree ?: 'Estudios' }}</strong>
+                    <span class="act-sub">{{ $data->institution }}</span>
+                    @break
+
+                    @case('badge')
+                    <strong class="act-title">{{ $data->name }}</strong>
+                    <span class="act-sub">{{ $data->description }}</span>
+                    @break
+                    @endswitch
+                </div>
+            </article>
             @empty
             @if($isOwner)
             <div class="empty-state-wrap">

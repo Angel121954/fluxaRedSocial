@@ -102,6 +102,28 @@
     .name-row {
         justify-content: center;
     }
+
+    .activity-feed--timeline::before {
+        left: 14px;
+    }
+
+    .act-item {
+        gap: 0.75rem;
+    }
+
+    .act-node {
+        width: 30px;
+        height: 30px;
+    }
+
+    .act-node svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .act-card {
+        padding: 1rem 1.125rem;
+    }
 }
 
 @media (max-width: 480px) {
