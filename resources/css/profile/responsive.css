@@ -29,11 +29,13 @@
         flex-wrap: wrap;
     }
 
+    .btn-edit-profile {
+        min-height: 44px;
+    }
+
     .btn-icon {
         width: 44px;
         height: 44px;
-        background: transparent;
-        border: none;
     }
 
     .btn-icon svg {
@@ -163,7 +165,8 @@
     }
 
     .btn-follow,
-    .btn-message {
+    .btn-message,
+    .btn-edit-profile {
         height: 40px;
         font-size: var(--text-sm);
     }
@@ -172,7 +175,8 @@
         padding: 0.4375rem 0.875rem;
     }
 
-    .btn-message {
+    .btn-message,
+    .btn-edit-profile {
         padding: 0.4375rem 0.75rem;
     }
 
