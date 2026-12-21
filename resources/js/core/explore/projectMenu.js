@@ -14,7 +14,8 @@ document.addEventListener('click', (e) => {
         e.stopPropagation();
 
         const projectId = menuBtn.dataset.projectId;
-        const dropdown = document.querySelector(`.drop-menu[data-project-id="${projectId}"]`);
+        const dropdown = menuBtn.closest('.drop-wrap')?.querySelector('.drop-menu')
+            || document.querySelector(`.drop-menu[data-project-id="${projectId}"]`);
 
         // Cerrar otros dropdowns abiertos
         document.querySelectorAll('.drop-menu').forEach(d => {
@@ -44,7 +45,8 @@ document.addEventListener('click', (e) => {
 
         handleProjectAction(action, projectId, dropItem, () => {
             dropItem.closest('.drop-menu')?.classList.remove('open');
-            const trigger = document.querySelector(`.post-menu-btn[data-project-id="${projectId}"], .msn-card-menu[data-project-id="${projectId}"]`);
+            const trigger = dropItem.closest('.drop-wrap')?.querySelector('.post-menu-btn, .msn-card-menu')
+                || document.querySelector(`.post-menu-btn[data-project-id="${projectId}"], .msn-card-menu[data-project-id="${projectId}"]`);
             trigger?.classList.remove('is-open');
             trigger?.setAttribute('aria-expanded', 'false');
         });
