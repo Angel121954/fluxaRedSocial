@@ -60,4 +60,54 @@ describe('Perfil público', function () {
             ->assertSee('application/ld+json', false)
             ->assertSee($user->name);
     });
+
+    it('muestra especialidad, intención, ubicación y enlaces sociales en la cabecera', function () {
+        $user = publicProfileUser([
+            'visibility' => 'public',
+            'specialty' => 'fullstack',
+            'intent' => 'collaborate',
+            'city' => 'Medellín',
+            'country' => 'Colombia',
+            'website_url' => 'https://www.fluxa.dev/',
+            'github_url' => 'https://github.com/fluxadev',
+            'linkedin_url' => 'https://linkedin.com/in/fluxadev',
+        ]);
+
+        $response = $this->get(route('profile.show', $user->username));
+
+        $response->assertOk()
+            ->assertSee('Full Stack')
+            ->assertSee('Busco colaborar en proyectos')
+            ->assertSee('Medellín, Colombia')
+            ->assertSee('fluxa.dev')
+            ->assertSee('href="https://github.com/fluxadev"', false)
+            ->assertSee('href="https://linkedin.com/in/fluxadev"', false);
+    });
+
+    it('omite el párrafo de biografía cuando el usuario no tiene bio', function () {
+        $user = publicProfileUser([
+            'visibility' => 'public',
+            'bio' => null,
+        ]);
+
+        $response = $this->get(route('profile.show', $user->username));
+
+        $response->assertOk()
+            ->assertDontSee('<p class="bio">', false);
+    });
+
+    it('muestra el botón visible de editar perfil cuando el usuario visita su propio perfil', function () {
+        $user = User::factory()->create([
+            'role' => 'user',
+            'onboarding_completed' => true,
+        ]);
+        Profile::factory()->for($user)->create(['visibility' => 'public']);
+
+        $response = $this->actingAs($user)
+            ->get(route('profile.index'));
+
+        $response->assertOk()
+            ->assertSee('class="btn-edit-profile"', false)
+            ->assertSee('Editar perfil');
+    });
 });

@@ -34,6 +34,8 @@ describe('Privacidad de proyectos favoritos', function () {
             ->get(route('profile.show', $owner->username))
             ->assertOk()
             ->assertSee('Proyecto Publico Favorito XYZ')
+            ->assertSee('msn-card-author', false)
+            ->assertSee($viewer->username)
             ->assertDontSee('Proyecto Privado Favorito XYZ');
     });
 });
