@@ -322,17 +322,36 @@
      TABS
 ══════════════════════════════════════════ -->
     <div class="tabs-bar">
-        <div class="tabs-inner" role="tablist" aria-label="Secciones del perfil">
-            <button type="button" class="tab active" id="tab-progress" data-tab="progress" role="tab" aria-selected="true" aria-controls="panel-progress" tabindex="0">Progreso</button>
-            @if($isOwner || $hasCareerData)
-            <button type="button" class="tab" id="tab-career" data-tab="career" role="tab" aria-selected="false" aria-controls="panel-career" tabindex="-1">Trayectoria</button>
-            @endif
-            <button type="button" class="tab" id="tab-projects" data-tab="projects" role="tab" aria-selected="false" aria-controls="panel-projects" tabindex="-1">Proyectos</button>
-            <button type="button" class="tab" id="tab-stack" data-tab="stack" role="tab" aria-selected="false" aria-controls="panel-stack" tabindex="-1">Stack</button>
-            <button type="button" class="tab" id="tab-badges" data-tab="badges" role="tab" aria-selected="false" aria-controls="panel-badges" tabindex="-1">Logros</button>
-            @if($isOwner || $profile->show_favorites)
-            <button type="button" class="tab" id="tab-favorites" data-tab="favorites" role="tab" aria-selected="false" aria-controls="panel-favorites" tabindex="-1">Favoritos</button>
-            @endif
+        <div class="tabs-scroll">
+            <div class="tabs-inner" role="tablist" aria-label="Secciones del perfil">
+                <button type="button" class="tab active" id="tab-progress" data-tab="progress" role="tab" aria-selected="true" aria-controls="panel-progress" tabindex="0">
+                    <span>Progreso</span>
+                </button>
+                @if($isOwner || $hasCareerData)
+                <button type="button" class="tab" id="tab-career" data-tab="career" role="tab" aria-selected="false" aria-controls="panel-career" tabindex="-1">
+                    <span>Trayectoria</span>
+                    <span class="tab-count">{{ $careerCount ?? 0 }}</span>
+                </button>
+                @endif
+                <button type="button" class="tab" id="tab-projects" data-tab="projects" role="tab" aria-selected="false" aria-controls="panel-projects" tabindex="-1">
+                    <span>Proyectos</span>
+                    <span class="tab-count">{{ $projectsCount ?? $projects->count() }}</span>
+                </button>
+                <button type="button" class="tab" id="tab-stack" data-tab="stack" role="tab" aria-selected="false" aria-controls="panel-stack" tabindex="-1">
+                    <span>Stack</span>
+                    <span class="tab-count">{{ $technologies->count() }}</span>
+                </button>
+                <button type="button" class="tab" id="tab-badges" data-tab="badges" role="tab" aria-selected="false" aria-controls="panel-badges" tabindex="-1">
+                    <span>Logros</span>
+                    <span class="tab-count">{{ ($badges ?? collect())->count() }}</span>
+                </button>
+                @if($isOwner || $profile->show_favorites)
+                <button type="button" class="tab" id="tab-favorites" data-tab="favorites" role="tab" aria-selected="false" aria-controls="panel-favorites" tabindex="-1">
+                    <span>Favoritos</span>
+                    <span class="tab-count">{{ ($favoriteProjects ?? collect())->count() }}</span>
+                </button>
+                @endif
+            </div>
         </div>
     </div>
 

@@ -5,8 +5,51 @@
 ───────────────────────────────────────────────── */
 
 .tabs-bar {
-    background: var(--surface);
+    position: sticky;
+    top: calc(var(--topbar-h) + 1px);
+    z-index: 40;
+    background: var(--surface-glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
+}
+
+.tabs-bar::before,
+.tabs-bar::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 1px;
+    width: 28px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s ease-out;
+    z-index: 2;
+}
+
+.tabs-bar::before {
+    left: 0;
+    background: linear-gradient(to right, var(--surface) 20%, transparent);
+}
+
+.tabs-bar::after {
+    right: 0;
+    background: linear-gradient(to left, var(--surface) 20%, transparent);
+}
+
+.tabs-bar.has-scroll-left::before,
+.tabs-bar.has-scroll-right::after {
+    opacity: 1;
+}
+
+.tabs-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+
+.tabs-scroll::-webkit-scrollbar {
+    display: none;
 }
 
 .tabs-inner {
@@ -38,6 +81,10 @@
     letter-spacing: -0.01em;
 }
 
+.tab:last-child {
+    margin-right: 0;
+}
+
 .tab:hover {
     color: var(--ink-700);
 }
@@ -45,6 +92,26 @@
 .tab.active {
     color: var(--ink-900);
     border-bottom-color: var(--accent-text);
+}
+
+.tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.25rem;
+    padding: 0.0625rem 0.4375rem;
+    border-radius: 999px;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    line-height: 1.35;
+    background: var(--bg-subtle);
+    color: var(--ink-500);
+    transition: background 0.15s, color 0.15s;
+}
+
+.tab.active .tab-count {
+    background: var(--accent-dim);
+    color: var(--accent-text);
 }
 
 .tab:focus-visible {

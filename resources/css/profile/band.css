@@ -5,6 +5,8 @@
 ───────────────────────────────────────────────── */
 
 .profile-band {
+    position: relative;
+    z-index: 45;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
 }

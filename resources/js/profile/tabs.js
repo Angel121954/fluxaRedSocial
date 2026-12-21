@@ -1,4 +1,6 @@
 (function () {
+    const tabsBar = document.querySelector('.tabs-bar');
+    const tabsScroll = document.querySelector('.tabs-scroll');
     const tabs = Array.from(document.querySelectorAll('.tab'));
     const panels = Array.from(document.querySelectorAll('[data-panel]'));
 
@@ -6,7 +8,19 @@
         return;
     }
 
-    function activateTab(tab, { focus = false } = {}) {
+    function updateTabsOverflow() {
+        if (!tabsBar || !tabsScroll) {
+            return;
+        }
+
+        const maxScroll = tabsScroll.scrollWidth - tabsScroll.clientWidth;
+        const hasOverflow = maxScroll > 2;
+
+        tabsBar.classList.toggle('has-scroll-left', hasOverflow && tabsScroll.scrollLeft > 4);
+        tabsBar.classList.toggle('has-scroll-right', hasOverflow && tabsScroll.scrollLeft < maxScroll - 4);
+    }
+
+    function activateTab(tab, { focus = false, scrollIntoView = false } = {}) {
         tabs.forEach(function (candidate) {
             const isActive = candidate === tab;
 
@@ -22,11 +36,15 @@
         if (focus) {
             tab.focus();
         }
+
+        if (scrollIntoView) {
+            tab.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+        }
     }
 
     tabs.forEach(function (tab, index) {
         tab.addEventListener('click', function () {
-            activateTab(tab);
+            activateTab(tab, { scrollIntoView: true });
         });
 
         tab.addEventListener('keydown', function (event) {
@@ -50,9 +68,14 @@
             }
 
             event.preventDefault();
-            activateTab(tabs[nextIndex], { focus: true });
+            activateTab(tabs[nextIndex], { focus: true, scrollIntoView: true });
         });
     });
+
+    if (tabsScroll) {
+        tabsScroll.addEventListener('scroll', updateTabsOverflow, { passive: true });
+        window.addEventListener('resize', updateTabsOverflow, { passive: true });
+    }
 
     const params = new URLSearchParams(window.location.search);
     const tabParam = params.get('tab');
@@ -61,7 +84,8 @@
         || tabs.find(function (tab) { return tab.classList.contains('active'); })
         || tabs[0];
 
-    activateTab(initialTab);
+    activateTab(initialTab, { scrollIntoView: Boolean(requestedTab) });
+    updateTabsOverflow();
 
     if (tabParam) {
         history.replaceState(null, '', window.location.pathname);
