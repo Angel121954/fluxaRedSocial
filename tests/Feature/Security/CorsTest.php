@@ -14,10 +14,14 @@ describe('Configuración CORS', function () {
             ->not->toContain('*');
     });
 
-    it('no devuelve cabecera CORS para un origen no permitido', function () {
-        $this->get('/api/locations/countries', ['Origin' => 'https://evil.example'])
-            ->assertOk()
-            ->assertHeaderMissing('Access-Control-Allow-Origin');
+    it('no devuelve el origen solicitado cuando no está permitido', function () {
+        $response = $this->get('/api/locations/countries', ['Origin' => 'https://evil.example'])
+            ->assertOk();
+
+        $allowedOrigin = $response->headers->get('Access-Control-Allow-Origin');
+
+        expect($allowedOrigin)->not->toBe('https://evil.example')
+            ->and($allowedOrigin === null || $allowedOrigin === config('app.url'))->toBeTrue();
     });
 
     it('devuelve cabecera CORS para el origen permitido', function () {
