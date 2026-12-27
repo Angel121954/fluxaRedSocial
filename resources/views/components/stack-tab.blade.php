@@ -5,6 +5,7 @@
     'categoryLabels' => [],
     'categoryOrder' => [],
     'favoriteTechIds' => [],
+    'suggestedCount' => 0,
 ])
 
 @foreach($categoryOrder as $cat)
@@ -55,16 +56,26 @@
     @if($isOwner)
     <div class="stack-empty">
         <p>Sin tecnologías agregadas aún.</p>
-        <button class="stack-add-btn" onclick="window.openStackModal()">Agregar tecnologías</button>
+        <button class="stack-add-btn" data-open-stack-modal>Agregar tecnologías</button>
     </div>
     @else
     <p class="stack-empty">Este usuario aún no ha agregado tecnologías.</p>
     @endif
 @endif
 
+@if($isOwner && $suggestedCount > 0)
+<button type="button" class="stack-suggested-cta" data-open-stack-modal>
+    <span class="stack-suggested-cta-text">
+        <span class="stack-suggested-cta-title">Sugerencias para tu stack</span>
+        <span class="stack-suggested-cta-desc">Detectadas en tus proyectos y experiencias</span>
+    </span>
+    <span class="stack-suggested-cta-count">{{ $suggestedCount }}</span>
+</button>
+@endif
+
 @if($technologies->isNotEmpty() && $isOwner)
 <div class="stack-footer">
-    <button class="stack-add-link" onclick="window.openStackModal()">
+    <button class="stack-add-link" data-open-stack-modal>
         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
         </svg>

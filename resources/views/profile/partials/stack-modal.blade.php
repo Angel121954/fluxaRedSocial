@@ -1,4 +1,25 @@
 <x-modal id="stackModal" title="Tecnologías" subtitle="Selecciona las tecnologías con las que trabajas">
+    @if(($suggestedTechnologies ?? collect())->isNotEmpty())
+    <div class="stack-suggested" id="stackSuggested">
+        <div class="stack-suggested-head">
+            <div>
+                <h4 class="stack-suggested-title">Sugeridas para ti</h4>
+                <p class="stack-suggested-desc">Según las tecnologías de tus proyectos y experiencias.</p>
+            </div>
+            <button type="button" class="stack-suggested-all" id="stackSuggestedAll">Añadir todas</button>
+        </div>
+        <div class="stack-suggested-list">
+            @foreach($suggestedTechnologies as $tech)
+            <div class="stack-suggested-chip" data-suggested-tech-id="{{ $tech->id }}">
+                <img src="{{ $tech->iconUrl() }}" alt="" loading="lazy" width="16" height="16">
+                <span class="stack-suggested-name">{{ $tech->name }}</span>
+                <button type="button" class="stack-suggested-add" data-add-suggested="{{ $tech->id }}" aria-label="Añadir {{ $tech->name }} a tu stack">Añadir</button>
+            </div>
+            @endforeach
+        </div>
+    </div>
+    @endif
+
     <div class="stack-modal-search">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="11" cy="11" r="8" />

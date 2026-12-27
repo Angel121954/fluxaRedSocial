@@ -179,6 +179,7 @@
             <ul class="privacy-list">
                 <li>Crear y gestionar tu cuenta en la plataforma</li>
                 <li>Mostrarte contenido relevante en el feed y en Explorar</li>
+                <li>Sugerirte tecnologías para tu stack a partir de los proyectos y experiencias que registras</li>
                 <li>Enviarte notificaciones que hayas habilitado</li>
                 <li>Generar tu CV exportable en PDF</li>
                 <li>Detectar y prevenir actividad fraudulenta o abusiva</li>

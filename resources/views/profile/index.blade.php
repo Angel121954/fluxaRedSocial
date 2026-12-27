@@ -486,7 +486,8 @@
             :groupedTechnologies="$groupedTechnologies"
             :categoryLabels="$categoryLabels"
             :categoryOrder="$categoryOrder"
-            :favoriteTechIds="$favoriteTechIds" />
+            :favoriteTechIds="$favoriteTechIds"
+            :suggestedCount="($suggestedTechnologies ?? collect())->count()" />
     </div>
 
     {{-- Panel: Logros --}}

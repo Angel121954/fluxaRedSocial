@@ -417,6 +417,10 @@ Route::middleware(['auth', 'prevent-back-history', 'onboarding'])->group(functio
             ->name('profile.technologies.update')
             ->middleware('throttle:interactions');
 
+        Route::post('/profile/technologies/add', [ProfileController::class, 'addTechnologies'])
+            ->name('profile.technologies.add')
+            ->middleware('throttle:interactions');
+
         Route::post('/profile/technologies/{technology}/favorite', [ProfileController::class, 'toggleFavoriteTechnology'])
             ->name('profile.technologies.favorite')
             ->middleware('throttle:interactions');

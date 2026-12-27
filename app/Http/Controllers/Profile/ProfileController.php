@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Services\AnalyticsService;
 use App\Services\BadgeService;
 use App\Services\CVService;
+use App\Services\InferredStackService;
 use App\Services\ProfileService;
 use Exception;
 use Illuminate\Contracts\View\View;
@@ -33,6 +34,7 @@ class ProfileController extends Controller
         protected ProfileService $profileService,
         protected CVService $cvService,
         protected BadgeService $badgeService,
+        protected InferredStackService $inferredStackService,
     ) {}
 
     public function index(): View
@@ -48,6 +50,7 @@ class ProfileController extends Controller
             'profile' => $profile,
             'isOwner' => true,
             'isBlocked' => false,
+            'suggestedTechnologies' => $this->inferredStackService->suggestFor($user),
             ...$data,
         ]);
     }
@@ -286,6 +289,17 @@ class ProfileController extends Controller
         $user = $request->user();
         $user->technologies()->sync($request->technologies ?? []);
 
+        $this->badgeService->scanUser($user);
+
+        return response()->json(['success' => true]);
+    }
+
+    public function addTechnologies(UpdateTechnologiesRequest $request): JsonResponse
+    {
+        $user = $request->user();
+        $technologies = $request->validated('technologies', []);
+
+        $user->technologies()->syncWithoutDetaching($technologies);
         $this->badgeService->scanUser($user);
 
         return response()->json(['success' => true]);
