@@ -8,6 +8,8 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\BlockService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class BlockController extends Controller
@@ -16,30 +18,42 @@ class BlockController extends Controller
         protected BlockService $blockService,
     ) {}
 
-    public function store(User $user): JsonResponse
+    public function store(Request $request, User $user): JsonResponse|RedirectResponse
     {
-        $currentUser = request()->user();
+        $currentUser = $request->user();
 
         if ($currentUser->id === $user->id) {
-            return response()->json(['message' => 'No puedes bloquearte a ti mismo.'], 422);
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'No puedes bloquearte a ti mismo.'], 422);
+            }
+
+            return back()->with('error', 'No puedes bloquearte a ti mismo.');
         }
 
         $this->blockService->block($currentUser, $user);
 
-        return response()->json([
-            'blocked' => true,
-            'message' => 'Usuario bloqueado.',
-        ]);
+        if ($request->expectsJson()) {
+            return response()->json([
+                'blocked' => true,
+                'message' => 'Usuario bloqueado.',
+            ]);
+        }
+
+        return back()->with('success', 'Usuario bloqueado.');
     }
 
-    public function destroy(User $user): JsonResponse
+    public function destroy(Request $request, User $user): JsonResponse|RedirectResponse
     {
-        $this->blockService->unblock(request()->user(), $user);
+        $this->blockService->unblock($request->user(), $user);
 
-        return response()->json([
-            'blocked' => false,
-            'message' => 'Usuario desbloqueado.',
-        ]);
+        if ($request->expectsJson()) {
+            return response()->json([
+                'blocked' => false,
+                'message' => 'Usuario desbloqueado.',
+            ]);
+        }
+
+        return back()->with('success', 'Usuario desbloqueado.');
     }
 
     public function index(): View
