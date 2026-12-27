@@ -215,4 +215,19 @@ describe('Bloqueos en contenido social', function () {
 
         expect($viewer->fresh()->isBlockedWithId($target->id))->toBeFalse();
     });
+
+    it('redirige con mensaje al desbloquear desde el formulario de ajustes', function () {
+        $viewer = blockContentUser();
+        $target = blockContentUser();
+
+        blockContentBetween($viewer, $target);
+
+        $this->actingAs($viewer)
+            ->from(route('blocked.index'))
+            ->delete(route('users.unblock', $target))
+            ->assertRedirect(route('blocked.index'))
+            ->assertSessionHas('success', 'Usuario desbloqueado.');
+
+        expect($viewer->fresh()->isBlockedWithId($target->id))->toBeFalse();
+    });
 });
