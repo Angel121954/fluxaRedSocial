@@ -24,11 +24,12 @@ class CvPdfGenerator
 
     private function renderPdf(string $html, array $margins): string
     {
+        $chromePath = $this->resolveChromePath();
+
         $browsershot = Browsershot::html($html)
             ->setNodeBinary(config('browsershot.node_binary', '/usr/bin/node'))
             ->setNpmBinary(config('browsershot.npm_binary', '/usr/bin/npm'))
             ->setNodeModulePath(config('browsershot.node_modules_path'))
-            ->setChromePath(config('browsershot.chrome_path'))
             ->noSandbox()
             ->addChromiumArguments([
                 'crash-dumps-dir' => '/tmp',
@@ -39,11 +40,32 @@ class CvPdfGenerator
             ->format('A4')
             ->margins($margins[0] ?? 0, $margins[1] ?? 0, $margins[2] ?? 0, $margins[3] ?? 0);
 
+        if ($chromePath !== null) {
+            $browsershot->setChromePath($chromePath);
+        }
+
         if ($remoteIp = config('browsershot.remote_ip')) {
             $browsershot->setRemoteInstance($remoteIp, (int) config('browsershot.remote_port', 9222));
         }
 
         return $browsershot->pdf();
+    }
+
+    private function resolveChromePath(): ?string
+    {
+        $configured = config('browsershot.chrome_path');
+
+        if (is_string($configured) && is_executable($configured)) {
+            return $configured;
+        }
+
+        foreach (['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser'] as $candidate) {
+            if (is_executable($candidate)) {
+                return $candidate;
+            }
+        }
+
+        return null;
     }
 
     public function wrapHtml(string $content): string
