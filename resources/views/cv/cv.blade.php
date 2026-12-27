@@ -113,6 +113,7 @@
                             'show_projects' => 'Proyectos',
                             'show_experience' => 'Experiencia',
                             'show_education' => 'Educación',
+                            'show_credentials' => 'Certificaciones',
                             ];
                             @endphp
 
@@ -208,6 +209,7 @@
                             'experience' => 'Experiencia',
                             'projects' => 'Proyectos',
                             'education' => 'Educación',
+                            'credentials' => 'Certificaciones',
                             'skills' => 'Habilidades',
                             ];
                             @endphp
@@ -259,7 +261,7 @@
                             <div class="cvp-sections" id="cvpSections">
                                 @foreach($cvSettings['section_order'] as $sec)
                                 <div class="cvp-section" data-section="{{ $sec }}" id="cvp{{ ucfirst($sec) }}">
-                                    <div class="cvp-section__title">{{ ['experience' => 'Experiencia Laboral', 'projects' => 'Proyectos', 'education' => 'Educación', 'skills' => 'Habilidades'][$sec] }}</div>
+                                    <div class="cvp-section__title">{{ ['experience' => 'Experiencia Laboral', 'projects' => 'Proyectos', 'education' => 'Educación', 'credentials' => 'Certificaciones', 'skills' => 'Habilidades'][$sec] }}</div>
                                     <div class="cvp-skeleton-group">
                                         <div class="cvp-skeleton cvp-skeleton--sm"></div>
                                         <div class="cvp-skeleton"></div>
@@ -286,7 +288,7 @@
                             <div class="cvp-ats__sections" id="cvpSectionsAts">
                                 @foreach($cvSettings['section_order'] as $sec)
                                 <div class="cvp-ats__section" data-section="{{ $sec }}">
-                                    <div class="cvp-ats__section-title">{{ ['experience' => 'EXPERIENCIA LABORAL', 'projects' => 'PROYECTOS', 'education' => 'EDUCACIÓN', 'skills' => 'HABILIDADES TÉCNICAS'][$sec] ?? $sec }}</div>
+                                    <div class="cvp-ats__section-title">{{ ['experience' => 'EXPERIENCIA LABORAL', 'projects' => 'PROYECTOS', 'education' => 'EDUCACIÓN', 'credentials' => 'CERTIFICACIONES', 'skills' => 'HABILIDADES TÉCNICAS'][$sec] ?? $sec }}</div>
                                     <div class="cvp-ats__line"></div>
                                     <div class="cvp-ats__line cvp-ats__line--short"></div>
                                 </div>

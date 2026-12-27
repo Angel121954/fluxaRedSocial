@@ -241,6 +241,7 @@ return [
         'show_projects' => 'mostrar proyectos',
         'show_experience' => 'mostrar experiencia',
         'show_education' => 'mostrar educación',
+        'show_credentials' => 'mostrar certificaciones',
 
         'website_url' => 'sitio web',
         'github_url' => 'enlace de GitHub',

@@ -5,6 +5,7 @@
 'projects' => collect([]),
 'workExperiences' => collect([]),
 'educations' => collect([]),
+'credentials' => collect([]),
 'cvSettings' => [],
 ])
 {{-- ATS-friendly CV template: single column, clean hierarchy, no tables or complex layouts --}}
@@ -102,6 +103,43 @@
                                 Graduado en {{ $edu->graduated_year }}
                             @endif
                         </div>
+                    </div>
+                    @endforeach
+                </section>
+                @endif
+            @break
+
+            @case('credentials')
+                @if(($cvSettings['show_credentials'] ?? true) && isset($credentials) && $credentials->isNotEmpty())
+                <section style="margin-bottom:16px;">
+                    <h2 style="font-size:13pt;font-weight:700;border-bottom:1px solid #ccc;padding-bottom:4px;margin:0 0 8px;color:#000;">Certificaciones</h2>
+                    @foreach($credentials->take(5) as $cred)
+                    <div style="margin-bottom:8px;">
+                        <div style="font-size:11pt;font-weight:700;color:#000;">{{ $cred->title }}</div>
+                        <div style="font-size:10pt;color:#333;">
+                            {{ $cred->issuer }} — {{ \App\Models\Credential::TYPES[$cred->type] ?? $cred->type }}
+                        </div>
+                        <div style="font-size:9pt;color:#666;margin-bottom:2px;">
+                            Expedida: {{ $cred->issued_at?->format('M Y') }}
+                            @if($cred->expires_at)
+                                | Expira: {{ $cred->expires_at->format('M Y') }}
+                            @endif
+                            @if(!empty($cred->credential_id))
+                                | ID: {{ $cred->credential_id }}
+                            @endif
+                        </div>
+                        @if(!empty($cred->description))
+                        <p style="margin:0;font-size:10pt;color:#333;">{{ $cred->description }}</p>
+                        @endif
+                        @if(!empty($cred->credential_url))
+                        <div style="font-size:9pt;color:#555;">
+                            <a href="{{ $cred->credential_url }}" style="color:#333;text-decoration:underline;">{{ $cred->credential_url }}</a>
+                        </div>
+                        @elseif(!empty($cred->image_url))
+                        <div style="font-size:9pt;color:#555;">
+                            <a href="{{ $cred->image_url }}" style="color:#333;text-decoration:underline;">Ver certificado</a>
+                        </div>
+                        @endif
                     </div>
                     @endforeach
                 </section>

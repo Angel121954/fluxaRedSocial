@@ -24,8 +24,9 @@ class CvDataService
         'show_projects' => true,
         'show_experience' => true,
         'show_education' => true,
+        'show_credentials' => true,
         'allow_download' => true,
-        'section_order' => ['experience', 'projects', 'education', 'skills'],
+        'section_order' => ['experience', 'projects', 'education', 'credentials', 'skills'],
     ];
 
     public function defaultSettings(User $user): array
@@ -45,6 +46,14 @@ class CvDataService
         if (! $user->profile?->show_email) {
             $settings['show_email'] = false;
         }
+
+        $defaultOrder = self::DEFAULT_CV_SETTINGS['section_order'];
+        $savedOrder = is_array($settings['section_order'] ?? null)
+            ? $settings['section_order']
+            : $defaultOrder;
+        $existing = array_intersect($savedOrder, $defaultOrder);
+        $missing = array_diff($defaultOrder, $existing);
+        $settings['section_order'] = array_values(array_merge($existing, $missing));
 
         return $settings;
     }
@@ -98,6 +107,36 @@ class CvDataService
             ->get();
         $educations = $user->educations()->orderBy('graduated_year', 'desc')->get();
 
+        $credentials = collect();
+
+        if ($cvSettings['show_credentials'] ?? true) {
+            $credentials = $user->credentials()
+                ->select(
+                    'id',
+                    'user_id',
+                    'title',
+                    'issuer',
+                    'type',
+                    'issued_at',
+                    'expires_at',
+                    'credential_id',
+                    'credential_url',
+                    'image_url',
+                    'description',
+                    'privacy',
+                )
+                ->when(! $isOwner, fn ($query) => $query->where('privacy', 'public'))
+                ->get()
+                ->values()
+                ->map(function ($credential, int $index) {
+                    $credential->imageBase64 = $index < 5
+                        ? $this->credentialImageToBase64($credential->image_url)
+                        : null;
+
+                    return $credential;
+                });
+        }
+
         $avatarBase64 = Cache::remember('cv_avatar_'.$user->id, 3600, fn () => $this->urlToBase64($profile->avatar)
         );
 
@@ -122,6 +161,7 @@ class CvDataService
             'projects' => $projects,
             'workExperiences' => $workExperiences,
             'educations' => $educations,
+            'credentials' => $credentials,
             'avatarBase64' => $avatarBase64,
             'logoBase64' => $logoBase64,
             'qrBase64' => $qrBase64,
@@ -133,6 +173,28 @@ class CvDataService
             'srcLogo' => $logoBase64,
             'srcQr' => $qrBase64 ?? $urlQrExterno,
         ];
+    }
+
+    private function credentialImageToBase64(?string $url): ?string
+    {
+        if (empty($url)) {
+            return null;
+        }
+
+        $cacheKey = 'cv_credential_img_'.md5($url);
+        $cached = Cache::get($cacheKey);
+
+        if (is_string($cached) && $cached !== '') {
+            return $cached;
+        }
+
+        $base64 = $this->urlToBase64($url);
+
+        if ($base64 !== null) {
+            Cache::put($cacheKey, $base64, 3600);
+        }
+
+        return $base64;
     }
 
     public function urlToBase64(?string $url): ?string

@@ -22,6 +22,7 @@ class CVSettingsController extends Controller
         $user = auth()->user()->loadCount([
             'workExperiences',
             'educations',
+            'credentials',
             'projects',
             'technologies',
         ]);
@@ -30,6 +31,7 @@ class CVSettingsController extends Controller
             'experience' => $user->work_experiences_count > 0,
             'projects' => $user->projects_count > 0,
             'education' => $user->educations_count > 0,
+            'credentials' => $user->credentials_count > 0,
             'skills' => $user->technologies_count > 0,
         ];
 
@@ -57,7 +59,7 @@ class CVSettingsController extends Controller
         $profile = $request->user()->profile;
         $validated = $request->validated();
 
-        $sectionOrder = $request->input('section_order', ['experience', 'projects', 'education', 'skills']);
+        $sectionOrder = $validated['section_order'] ?? ['experience', 'projects', 'education', 'credentials', 'skills'];
 
         $existing = $profile->cv_settings ?? [];
 
@@ -70,6 +72,7 @@ class CVSettingsController extends Controller
             'show_projects' => $request->boolean('show_projects'),
             'show_experience' => $request->boolean('show_experience'),
             'show_education' => $request->boolean('show_education'),
+            'show_credentials' => $request->boolean('show_credentials'),
             'allow_download' => $request->boolean('allow_download'),
             'section_order' => $sectionOrder,
         ];

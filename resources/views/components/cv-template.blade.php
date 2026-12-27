@@ -6,6 +6,7 @@
 'projects' => collect([]),
 'workExperiences' => collect([]),
 'educations' => collect([]),
+'credentials' => collect([]),
 'avatarBase64' => null,
 'logoBase64' => null,
 'qrBase64' => null,
@@ -219,6 +220,32 @@ $cvLocation = trim(($profile->city ?? '') . ', ' . ($profile->country ?? ''), ' 
         margin-top: 4px;
         font-size: 10px;
         color: var(--cv-muted);
+    }
+
+    .cv-item__link {
+        color: var(--cv-ink);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+
+    .cv-item__cert {
+        margin-top: 8px;
+    }
+
+    .cv-item__cert-link {
+        display: inline-block;
+        text-decoration: none;
+    }
+
+    .cv-item__cert-img {
+        display: block;
+        max-width: 340px;
+        max-height: 240px;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        border: 1px solid var(--cv-line);
+        border-radius: 6px;
     }
 
     /* ══ HABILIDADES ══ */
@@ -506,6 +533,51 @@ $cvLocation = trim(($profile->city ?? '') . ', ' . ($profile->country ?? ''), ' 
                     <b>{{ $educacion->institution }}</b>
                     @if(!empty($educacion->field)) · {{ $educacion->field }} @endif
                 </div>
+            </div>
+            @endforeach
+        </section>
+        @endif
+        @break
+
+        @case('credentials')
+        @if(($cvSettings['show_credentials'] ?? true) && isset($credentials) && $credentials->isNotEmpty())
+        <section class="cv-block">
+            <h2 class="cv-block__title">Certificaciones</h2>
+            @foreach($credentials->take(5) as $credencial)
+            <div class="cv-item">
+                <div class="cv-item__row">
+                    <h3 class="cv-item__title">{{ $credencial->title }}</h3>
+                    <span class="cv-item__date">
+                        {{ $credencial->issued_at?->translatedFormat('M Y') ?? '—' }}
+                        @if($credencial->expires_at)
+                        — {{ $credencial->expires_at->translatedFormat('M Y') }}
+                        @endif
+                    </span>
+                </div>
+                <div class="cv-item__meta">
+                    <b>{{ $credencial->issuer }}</b>
+                    · {{ \App\Models\Credential::TYPES[$credencial->type] ?? $credencial->type }}
+                    @if(!empty($credencial->credential_id))
+                    · ID: {{ $credencial->credential_id }}
+                    @endif
+                    @if(!empty($credencial->credential_url))
+                    · <a class="cv-item__link" href="{{ $credencial->credential_url }}" target="_blank" rel="noopener noreferrer">Verificar credencial</a>
+                    @endif
+                </div>
+                @if(!empty($credencial->description))
+                <p class="cv-item__desc">{{ $credencial->description }}</p>
+                @endif
+                @if(!empty($credencial->imageBase64))
+                <div class="cv-item__cert">
+                    @if(!empty($credencial->image_url))
+                    <a class="cv-item__cert-link" href="{{ $credencial->image_url }}" target="_blank" rel="noopener noreferrer">
+                        <img class="cv-item__cert-img" src="{{ $credencial->imageBase64 }}" alt="Certificado {{ $credencial->title }}" />
+                    </a>
+                    @else
+                    <img class="cv-item__cert-img" src="{{ $credencial->imageBase64 }}" alt="Certificado {{ $credencial->title }}" />
+                    @endif
+                </div>
+                @endif
             </div>
             @endforeach
         </section>

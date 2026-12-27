@@ -25,7 +25,10 @@ class UpdateCVSettingsRequest extends FormRequest
             'show_projects' => 'nullable|in:on,1,0,true,false',
             'show_experience' => 'nullable|in:on,1,0,true,false',
             'show_education' => 'nullable|in:on,1,0,true,false',
+            'show_credentials' => 'nullable|in:on,1,0,true,false',
             'allow_download' => 'nullable|in:on,1,0,true,false',
+            'section_order' => 'nullable|array',
+            'section_order.*' => 'string|in:experience,projects,education,credentials,skills',
             'selected_project_ids' => 'nullable|array|max:3',
             'selected_project_ids.*' => [
                 'integer',

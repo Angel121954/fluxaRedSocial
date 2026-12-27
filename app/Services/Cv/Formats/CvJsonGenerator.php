@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Cv\Formats;
 
+use App\Models\Credential;
 use App\Models\User;
 use App\Models\WorkExperience;
 
@@ -82,6 +83,21 @@ class CvJsonGenerator
                     'current' => (bool) $edu->current,
                 ])->toArray(),
             ],
+            'credentials' => fn () => [
+                'title' => 'Certificaciones',
+                'type' => 'credentials',
+                'items' => ($data['credentials'] ?? collect())->map(fn ($cred) => [
+                    'title' => $cred->title,
+                    'issuer' => $cred->issuer,
+                    'type' => Credential::TYPES[$cred->type] ?? $cred->type,
+                    'issue_date' => $cred->issued_at?->format('Y-m-d'),
+                    'expiration_date' => $cred->expires_at?->format('Y-m-d'),
+                    'credential_id' => $cred->credential_id,
+                    'credential_url' => $cred->credential_url,
+                    'image_url' => $cred->image_url,
+                    'description' => $cred->description,
+                ])->toArray(),
+            ],
             'projects' => fn () => [
                 'title' => 'Proyectos',
                 'type' => 'projects',
@@ -98,6 +114,7 @@ class CvJsonGenerator
             'skills' => true,
             'experience' => $cvSettings['show_experience'] ?? true,
             'education' => $cvSettings['show_education'] ?? true,
+            'credentials' => $cvSettings['show_credentials'] ?? true,
             'projects' => $cvSettings['show_projects'] ?? true,
         ];
 

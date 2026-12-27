@@ -53,12 +53,26 @@ document.addEventListener('DOMContentLoaded', () => {
             show_experience: 'cvpExperience',
             show_projects: 'cvpProjects',
             show_education: 'cvpEducation',
+            show_credentials: 'cvpCredentials',
             show_skills: 'cvpSkills',
         };
 
         if (sectionMap[name]) {
             const section = document.getElementById(sectionMap[name]);
             if (section) section.style.display = checked ? '' : 'none';
+        }
+
+        const atsSectionMap = {
+            show_experience: 'experience',
+            show_projects: 'projects',
+            show_education: 'education',
+            show_credentials: 'credentials',
+            show_skills: 'skills',
+        };
+
+        if (atsSectionMap[name]) {
+            const atsSection = document.querySelector(`#cvpSectionsAts [data-section="${atsSectionMap[name]}"]`);
+            if (atsSection) atsSection.style.display = checked ? '' : 'none';
         }
     }
 
