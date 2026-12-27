@@ -49,4 +49,17 @@ describe('CvDataService', function () {
 
         expect($settings['show_email'])->toBeFalse();
     });
+
+    it('muestra las certificaciones por defecto e integra la sección en configuraciones previas', function () {
+        $service = new CvDataService;
+        $defaults = $service->defaultSettings(cvUser(false));
+        $merged = $service->settingsFor(cvUser(false), [
+            'section_order' => ['projects', 'experience', 'education', 'skills'],
+        ]);
+
+        expect($defaults['show_credentials'])->toBeTrue()
+            ->and($defaults['section_order'])->toContain('credentials')
+            ->and($merged['show_credentials'])->toBeTrue()
+            ->and($merged['section_order'])->toBe(['projects', 'experience', 'education', 'skills', 'credentials']);
+    });
 });
