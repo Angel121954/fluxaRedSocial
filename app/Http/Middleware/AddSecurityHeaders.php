@@ -55,6 +55,14 @@ class AddSecurityHeaders
             $directives['connect-src'] .= ' '.$viteOrigin.' '.$this->websocketOrigin($viteOrigin);
         }
 
+        if (app()->environment('local')) {
+            $reverbOrigin = $this->reverbWebsocketOrigin();
+
+            if ($reverbOrigin !== null) {
+                $directives['connect-src'] .= ' '.$reverbOrigin;
+            }
+        }
+
         return implode('; ', array_map(
             static fn (string $directive, string $value): string => "{$directive} {$value}",
             array_keys($directives),
@@ -85,5 +93,24 @@ class AddSecurityHeaders
         }
 
         return 'ws://'.substr($origin, 7);
+    }
+
+    private function reverbWebsocketOrigin(): ?string
+    {
+        $options = config('reverb.apps.apps.0.options');
+        $host = $options['host'] ?? null;
+
+        if (! is_string($host) || $host === '') {
+            return null;
+        }
+
+        $scheme = ($options['scheme'] ?? 'https') === 'https' ? 'wss' : 'ws';
+        $port = $options['port'] ?? null;
+
+        if (! is_numeric($port) || (string) $port === ($scheme === 'wss' ? '443' : '80')) {
+            return "{$scheme}://{$host}";
+        }
+
+        return "{$scheme}://{$host}:{$port}";
     }
 }
