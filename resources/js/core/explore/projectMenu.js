@@ -92,7 +92,11 @@ function recordShare(projectSlug) {
 function handleProjectAction(action, projectId, dropItem, closeMenu) {
     const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
     const projectSlug = dropItem.closest('.drop-menu')?.dataset.projectSlug || projectId;
-    const url = `${window.location.origin}/projects/${projectSlug}`;
+    const shareUrl = new URL(`/projects/${projectSlug}`, window.location.origin);
+    shareUrl.searchParams.set('utm_source', 'fluxa');
+    shareUrl.searchParams.set('utm_medium', 'share');
+    shareUrl.searchParams.set('utm_campaign', 'project_shared');
+    const url = shareUrl.toString();
 
     switch (action) {
         case 'bookmark': {
