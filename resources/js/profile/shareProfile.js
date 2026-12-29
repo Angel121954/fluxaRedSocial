@@ -1,7 +1,12 @@
 import { showToast } from '../shared/toast.js';
 
 async function compartirPerfil(username, name) {
-    const url = `${window.location.origin}/profile/${username}`;
+    const shareUrl = new URL(`/profile/${username}`, window.location.origin);
+    shareUrl.searchParams.set('utm_source', 'fluxa');
+    shareUrl.searchParams.set('utm_medium', 'share');
+    shareUrl.searchParams.set('utm_campaign', 'profile_shared');
+
+    const url = shareUrl.toString();
     const title = `${name} en Fluxa`;
     const text = `Mira el perfil de ${name} en Fluxa: builder construyendo en público.`;
 
