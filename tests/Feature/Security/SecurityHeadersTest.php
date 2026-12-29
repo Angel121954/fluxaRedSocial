@@ -50,6 +50,33 @@ describe('Cabeceras de seguridad', function () {
         }
     });
 
+    it('permite el WebSocket de Reverb en desarrollo local', function () {
+        config(['reverb.apps.apps.0.options' => [
+            'host' => 'localhost',
+            'port' => 8080,
+            'scheme' => 'http',
+        ]]);
+        $this->app->detectEnvironment(fn () => 'local');
+
+        $response = $this->get('/')->assertOk();
+        $csp = (string) $response->headers->get('Content-Security-Policy');
+
+        expect($csp)->toContain('ws://localhost:8080');
+    });
+
+    it('no permite el WebSocket de Reverb fuera de desarrollo local', function () {
+        config(['reverb.apps.apps.0.options' => [
+            'host' => 'localhost',
+            'port' => 8080,
+            'scheme' => 'http',
+        ]]);
+
+        $response = $this->get('/')->assertOk();
+        $csp = (string) $response->headers->get('Content-Security-Policy');
+
+        expect($csp)->not->toContain('ws://localhost:8080');
+    });
+
     it('no permite el origen de Vite fuera de desarrollo local', function () {
         $hotFile = storage_path('framework/testing/hot');
         @mkdir(dirname($hotFile), 0777, true);
