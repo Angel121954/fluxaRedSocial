@@ -18,15 +18,11 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
-/CHANGELOG_*.md
+# Material personal: apuntes de estudio, notas de UI, historial de cambios y refactor
 /NOTAS.md
-/DARK_MODE_NOTAS.md
-TOUCH_EVENTS.md
-OPTIMISTIC_VS_IDEMPOTENCIA.md
-UX_TERMS.md
-
-# Documentación de aprendizaje local
+/CHANGELOG_*.md
 /docs/aprendizaje/
+/docs/ui/
 
 # Infraestructura de despliegue (solo en el servidor)
 /Dockerfile
